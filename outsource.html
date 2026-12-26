@@ -16,10 +16,24 @@
         .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
         .main-content { flex-grow: 1; overflow-y: auto; padding: 25px; background: #f8fafc; height: 100vh; box-sizing: border-box; }
         .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
-        .stat-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; }
+        .stat-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; height: 100%; }
         .stat-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
         .stat-value { font-size: 1.4rem; font-weight: 800; color: #0f172a; }
+
+        @media (max-width: 768px) {
+            body { overflow-y: auto !important; }
+            .app-container { display: block !important; height: auto !important; overflow: visible !important; }
+            .main-content {
+                width: 100% !important;
+                height: auto !important;
+                padding: 12px !important;
+                padding-top: 56px !important;
+            }
+            .stat-value { font-size: 1.15rem; }
+            .table-responsive { overflow-x: auto !important; }
+        }
     </style>
+    <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div class="app-container">
@@ -37,10 +51,10 @@
         </ul>
     </div>
     <div class="main-content">
-        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom flex-wrap gap-2">
             <div>
                 <h4 class="fw-bold text-dark m-0"><i class="fa-solid fa-droplet text-danger me-2"></i> CBC Outsource Lab Samples & Payment Ledger</h4>
-                <small class="text-muted">Gautham Lab Outsource Tracking (@ ₹50 per CBC test)[cite: 2]</small>
+                <small class="text-muted">Gautham Lab Outsource Tracking (@ ₹50 per CBC test)</small>
             </div>
             <div>
                 <button class="btn btn-outline-danger btn-sm fw-bold shadow-none" onclick="resetOutsourceLedger()">
@@ -49,8 +63,8 @@
             </div>
         </div>
 
-        <div class="row g-3 mb-4">
-            <div class="col-md">
+        <div class="row g-2 g-md-3 mb-4">
+            <div class="col-6 col-md">
                 <div class="stat-card border-start border-4 border-secondary">
                     <div class="stat-title d-flex justify-content-between align-items-center">
                         <span>Previous Due</span>
@@ -59,19 +73,19 @@
                     <div class="stat-value text-dark" id="prevDueDisplay">₹0</div>
                 </div>
             </div>
-            <div class="col-md"><div class="stat-card border-start border-4 border-primary"><div class="stat-title">New Samples (@ ₹50)[cite: 2]</div><div class="stat-value text-primary" id="newSamplesDisplay">0 = ₹0</div></div></div>
-            <div class="col-md"><div class="stat-card border-start border-4 border-danger"><div class="stat-title">Total Payable</div><div class="stat-value text-danger" id="totalPayableDisplay">₹0</div></div></div>
-            <div class="col-md"><div class="stat-card border-start border-4 border-success"><div class="stat-title">Total Paid[cite: 9]</div><div class="stat-value text-success" id="totalPaidDisplay">₹0</div></div></div>
-            <div class="col-md"><div class="stat-card border-start border-4 border-warning"><div class="stat-title">Net Balance Due[cite: 9]</div><div class="stat-value text-warning" id="netBalanceDisplay">₹0</div></div></div>
+            <div class="col-6 col-md"><div class="stat-card border-start border-4 border-primary"><div class="stat-title">New Samples (@ ₹50)</div><div class="stat-value text-primary" id="newSamplesDisplay">0 = ₹0</div></div></div>
+            <div class="col-6 col-md"><div class="stat-card border-start border-4 border-danger"><div class="stat-title">Total Payable</div><div class="stat-value text-danger" id="totalPayableDisplay">₹0</div></div></div>
+            <div class="col-6 col-md"><div class="stat-card border-start border-4 border-success"><div class="stat-title">Total Paid</div><div class="stat-value text-success" id="totalPaidDisplay">₹0</div></div></div>
+            <div class="col-12 col-md"><div class="stat-card border-start border-4 border-warning"><div class="stat-title">Net Balance Due</div><div class="stat-value text-warning" id="netBalanceDisplay">₹0</div></div></div>
         </div>
 
         <div class="card-box bg-light">
             <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-money-bill-wave me-2 text-success"></i> Make Payment Entry to CBC Lab</h6>
             <div class="row g-3 align-items-end">
-                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Payment Date</label><input type="date" id="payDate" class="form-control form-control-sm"></div>
-                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Amount Paid (₹)</label><input type="number" id="payAmount" class="form-control form-control-sm" placeholder="e.g. 5000"></div>
-                <div class="col-md-4"><label class="form-label small fw-bold text-muted">Mode / Notes</label><input type="text" id="payNote" class="form-control form-control-sm" placeholder="Cash / PhonePe"></div>
-                <div class="col-md-2"><button class="btn btn-success btn-sm fw-bold w-100" onclick="savePayment()">Save Payment</button></div>
+                <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted">Payment Date</label><input type="date" id="payDate" class="form-control form-control-sm"></div>
+                <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted">Amount Paid (₹)</label><input type="number" id="payAmount" class="form-control form-control-sm" placeholder="e.g. 5000"></div>
+                <div class="col-12 col-md-4"><label class="form-label small fw-bold text-muted">Mode / Notes</label><input type="text" id="payNote" class="form-control form-control-sm" placeholder="Cash / PhonePe"></div>
+                <div class="col-12 col-md-2"><button class="btn btn-success btn-sm fw-bold w-100" onclick="savePayment()">Save Payment</button></div>
             </div>
         </div>
 
@@ -126,6 +140,26 @@
         document.getElementById('totalPayableDisplay').innerText = '₹' + totalPayable;
         document.getElementById('totalPaidDisplay').innerText = '₹' + totalPaid;
         document.getElementById('netBalanceDisplay').innerText = '₹' + balanceDue;
+
+        // Mobile Sidebar Menu Toggle
+        if (document.querySelector('.sidebar')) {
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn';
+            btn.innerHTML = '<i class="fa-solid fa-bars"></i> Menu';
+            const overlay = document.createElement('div');
+            overlay.className = 'mobile-overlay';
+            document.body.appendChild(btn);
+            document.body.appendChild(overlay);
+            const sidebar = document.querySelector('.sidebar');
+            btn.onclick = () => {
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            };
+            overlay.onclick = () => {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            };
+        }
     });
 
     function editPreviousDue() {
@@ -138,7 +172,7 @@
                 alert('Previous due updated successfully!');
                 location.reload();
             } else {
-                alert('Dayachesi valid amount enter చేయండి!');
+                alert('Dayachesi valid amount enter cheyandi!');
             }
         }
     }
