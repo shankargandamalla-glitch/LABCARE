@@ -45,7 +45,18 @@
         }
         .table-clean th { font-size: 0.8rem; font-weight: 700; color: #334155; background: #e2e8f0; padding: 10px; border: none; text-transform: uppercase; }
         .table-clean td { font-size: 0.85rem; vertical-align: middle; padding: 10px; border: none; border-bottom: 1px solid #f1f5f9; }
+        @media (max-width: 768px) {
+            body { overflow-y: auto !important; }
+            .app-container { display: block !important; height: auto !important; overflow: visible !important; }
+            .main-content {
+                width: 100% !important;
+                height: auto !important;
+                padding: 12px !important;
+                padding-top: 56px !important;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 
@@ -94,7 +105,7 @@
             <div id="searchResultsContainer">
                 <div class="text-center text-muted py-5">
                     <i class="fa-solid fa-address-book fs-1 opacity-25 mb-2"></i>
-                    <p class="m-0">חיతమైన పేషెంట్ వివరాలు చూడటానికి పైన మొబైల్ నెంబర్ లేదా UHID ఎంటర్ చేయండి.</p>
+                    <p class="m-0">పేషెంట్ వివరాలు చూడటానికి పైన మొబైల్ నెంబర్ లేదా UHID ఎంటర్ చేయండి.</p>
                 </div>
             </div>
         </div>
@@ -147,7 +158,7 @@
 
             container.innerHTML += `
                 <div class="card border mb-3 shadow-sm rounded-3">
-                    <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center py-2 flex-wrap gap-1">
                         <div>
                             <strong class="text-primary">${p.patientId || 'SD-000'}</strong> | 
                             <span class="text-uppercase fw-bold text-dark">${p.name || 'N/A'}</span> 
@@ -182,6 +193,28 @@
         localStorage.setItem('swarnaCurrentPrintId', patientId);
         window.open('print.html', '_blank');
     }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Mobile Sidebar Menu Toggle
+        if (document.querySelector('.sidebar')) {
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn';
+            btn.innerHTML = '<i class="fa-solid fa-bars"></i> Menu';
+            const overlay = document.createElement('div');
+            overlay.className = 'mobile-overlay';
+            document.body.appendChild(btn);
+            document.body.appendChild(overlay);
+            const sidebar = document.querySelector('.sidebar');
+            btn.onclick = () => {
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            };
+            overlay.onclick = () => {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            };
+        }
+    });
 </script>
 </body>
 </html>
