@@ -21,13 +21,28 @@
             display: none !important;
         }
         
+        @media (max-width: 768px) {
+            body { overflow-y: auto !important; }
+            .app-container { display: block !important; height: auto !important; overflow: visible !important; }
+            .main-content {
+                width: 100% !important;
+                height: auto !important;
+                padding: 12px !important;
+                padding-top: 56px !important;
+            }
+            .table-responsive {
+                overflow-x: auto !important;
+            }
+        }
+
         @media print {
             body { background: #fff; padding: 0; }
-            .sidebar, .no-print { display: none !important; }
+            .sidebar, .no-print, .mobile-menu-btn, .mobile-overlay { display: none !important; }
             .main-content { padding: 0; }
             .card-box { border: none; box-shadow: none; padding: 0; }
         }
     </style>
+    <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div class="app-container">
@@ -54,7 +69,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom no-print flex-wrap gap-2">
             <div>
                 <h4 class="fw-bold text-dark m-0"><i class="fa-solid fa-truck-medical text-primary me-2"></i> Out-Lab Tests, Costs Tracker & Bill Generator</h4>
-                <small class="text-muted">Unlimited IndexedDB report attachments, direct file share &amp; WhatsApp alerts.</small>
+                <small class="text-muted">Unlimited IndexedDB report attachments, direct file share & WhatsApp alerts.</small>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
                 <button type="button" class="btn btn-outline-warning btn-sm fw-bold text-dark" onclick="cleanupLegacyLocalStorageFiles()" title="Free up full browser storage">
@@ -64,16 +79,16 @@
             </div>
         </div>
         <div class="card-box bg-light no-print">
-            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-plus me-1 text-success"></i> New Out-Lab Sample Entry &amp; Direct Bill</h6>
+            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-plus me-1 text-success"></i> New Out-Lab Sample Entry & Direct Bill</h6>
             <div class="row g-3">
-                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Patient Name *</label><input type="text" id="outPatientName" class="form-control form-control-sm" placeholder="Full Name"></div>
-                <div class="col-md-2"><label class="form-label small fw-bold text-muted">Mobile (WhatsApp)</label><input type="text" id="outMobile" class="form-control form-control-sm" placeholder="Mobile"></div>
-                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Test Name *</label><input type="text" id="outTestName" class="form-control form-control-sm" placeholder="e.g. TFT / HBA1c"></div>
-                <div class="col-md-2"><label class="form-label small fw-bold text-muted">Patient Fee (₹) *</label><input type="number" id="outFee" class="form-control form-control-sm" placeholder="Charged"></div>
-                <div class="col-md-2 admin-finance-col"><label class="form-label small fw-bold text-muted">Out-Lab Cost (₹) *</label><input type="number" id="outCost" class="form-control form-control-sm" placeholder="Paid to Lab" value="0"></div>
-                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Referring Doctor</label><select id="outDoctor" class="form-select form-select-sm"><option value="DR. M JAYASREE, MBBS, DA, DGO">DR. M JAYASREE</option><option value="SELF">SELF</option></select></div>
-                <div class="col-md-3 admin-finance-col"><label class="form-label small fw-bold text-muted">Doctor Comm (₹)</label><input type="number" id="outDocComm" class="form-control form-control-sm" value="0"></div>
-                <div class="col-md-6 d-flex align-items-end"><button type="button" class="btn btn-success btn-sm fw-bold w-100 py-2" onclick="saveOutLabTest()">Save &amp; Generate Bill</button></div>
+                <div class="col-md-3 col-6"><label class="form-label small fw-bold text-muted">Patient Name *</label><input type="text" id="outPatientName" class="form-control form-control-sm" placeholder="Full Name"></div>
+                <div class="col-md-2 col-6"><label class="form-label small fw-bold text-muted">Mobile (WhatsApp)</label><input type="text" id="outMobile" class="form-control form-control-sm" placeholder="Mobile"></div>
+                <div class="col-md-3 col-6"><label class="form-label small fw-bold text-muted">Test Name *</label><input type="text" id="outTestName" class="form-control form-control-sm" placeholder="e.g. TFT / HBA1c"></div>
+                <div class="col-md-2 col-6"><label class="form-label small fw-bold text-muted">Patient Fee (₹) *</label><input type="number" id="outFee" class="form-control form-control-sm" placeholder="Charged"></div>
+                <div class="col-md-2 col-6 admin-finance-col"><label class="form-label small fw-bold text-muted">Out-Lab Cost (₹) *</label><input type="number" id="outCost" class="form-control form-control-sm" placeholder="Paid to Lab" value="0"></div>
+                <div class="col-md-3 col-6"><label class="form-label small fw-bold text-muted">Referring Doctor</label><select id="outDoctor" class="form-select form-select-sm"><option value="DR. M JAYASREE, MBBS, DA, DGO">DR. M JAYASREE</option><option value="SELF">SELF</option></select></div>
+                <div class="col-md-3 col-6 admin-finance-col"><label class="form-label small fw-bold text-muted">Doctor Comm (₹)</label><input type="number" id="outDocComm" class="form-control form-control-sm" value="0"></div>
+                <div class="col-md-6 col-12 d-flex align-items-end"><button type="button" class="btn btn-success btn-sm fw-bold w-100 py-2" onclick="saveOutLabTest()">Save & Generate Bill</button></div>
             </div>
         </div>
         <div class="card-box">
@@ -216,11 +231,11 @@
         } catch (e) {}
 
         if (isSessionAdmin) {
-            wrap.innerHTML = `<span class="badge bg-dark"><i class="fa-solid fa-user-shield me-1"></i> Admin View (Cost &amp; Comm Visible)</span>`;
+            wrap.innerHTML = `<span class="badge bg-dark"><i class="fa-solid fa-user-shield me-1"></i> Admin View (Cost & Comm Visible)</span>`;
         } else if (allowed) {
-            wrap.innerHTML = `<button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="lockOutlabFinance()"><i class="fa-solid fa-lock me-1"></i> Hide Cost &amp; Comm</button>`;
+            wrap.innerHTML = `<button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="lockOutlabFinance()"><i class="fa-solid fa-lock me-1"></i> Hide Cost & Comm</button>`;
         } else {
-            wrap.innerHTML = `<button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="unlockOutlabFinance()"><i class="fa-solid fa-lock me-1"></i> Admin Cost &amp; Comm</button>`;
+            wrap.innerHTML = `<button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="unlockOutlabFinance()"><i class="fa-solid fa-lock me-1"></i> Admin Cost & Comm</button>`;
         }
     }
 
@@ -243,6 +258,26 @@
     document.addEventListener("DOMContentLoaded", function() {
         applyOutlabFinanceVisibility();
         migrateAndFreeLocalStorage(true);
+
+        // Mobile Sidebar Menu Toggle
+        if (document.querySelector('.sidebar')) {
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn no-print';
+            btn.innerHTML = '<i class="fa-solid fa-bars"></i> Menu';
+            const overlay = document.createElement('div');
+            overlay.className = 'mobile-overlay no-print';
+            document.body.appendChild(btn);
+            document.body.appendChild(overlay);
+            const sidebar = document.querySelector('.sidebar');
+            btn.onclick = () => {
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            };
+            overlay.onclick = () => {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            };
+        }
     });
 
     function formatOutLabDateTime(dateObj) {
@@ -269,7 +304,7 @@
     }
 
     function escapeAttr(str) {
-        return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '"');
     }
 
     function buildCleanReportFileName(record, originalFileName) {
@@ -370,7 +405,6 @@
         triggerBlobDownload(stored.blob, downloadName);
     }
 
-    // Share Sheet సపోర్ట్ ఉన్న చోట (మొబైల్ / సపోర్టెడ్ బ్రౌజర్) నేరుగా WhatsApp/యాప్‌కి PDF ఫైల్ షేర్ చేస్తుంది
     async function shareReportFileDirect(recordId) {
         const records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
         const r = records.find(item => item.id === recordId);
@@ -401,7 +435,6 @@
             }
         }
 
-        // Desktop Chrome లో Share sheet లేకపోతే పేరుగల ఫైల్ డౌన్‌లోడ్ చేసి WhatsApp చాట్ ఓపెన్ చేస్తుంది
         triggerBlobDownload(stored.blob, cleanName);
         openWhatsAppChatForRecord(r);
     }
@@ -645,7 +678,7 @@
             <div class="stamp-box">
                 <div class="fw-bold" style="font-size: 0.73rem;">For Swarna Diagnostics</div>
                 <div class="stamp-space"></div>
-                <div class="stamp-line">Stamp &amp; Signature</div>
+                <div class="stamp-line">Stamp & Signature</div>
             </div>
         </div>
     </div>
