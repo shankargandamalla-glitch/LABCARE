@@ -49,7 +49,16 @@
             border: 1.5px solid #ef4444 !important;
             background-color: #fef2f2 !important;
         }
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0 !important;
+                padding: 12px !important;
+                padding-top: 56px !important;
+                width: 100% !important;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 
@@ -374,6 +383,26 @@
         let currentPatient = JSON.parse(localStorage.getItem('currentPatient'));
         if(currentPatient) {
             renderResultForm(currentPatient);
+        }
+
+        // Mobile Sidebar Menu Toggle
+        if (document.querySelector('.sidebar')) {
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn';
+            btn.innerHTML = '<i class="fa-solid fa-bars"></i> Menu';
+            const overlay = document.createElement('div');
+            overlay.className = 'mobile-overlay';
+            document.body.appendChild(btn);
+            document.body.appendChild(overlay);
+            const sidebar = document.querySelector('.sidebar');
+            btn.onclick = () => {
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            };
+            overlay.onclick = () => {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            };
         }
     });
 
@@ -729,7 +758,7 @@
 
                 if (hbEl && rbcEl && mchEl) {
                     let hbVal = parseFloat(hbEl.value);
-                    let rbcVal = parseFloat(rbEl.value);
+                    let rbcVal = parseFloat(rbcEl.value);
                     if (!isNaN(hbVal) && !isNaN(rbcVal) && rbcVal > 0) {
                         let mchVal = (hbVal * 10) / rbcVal;
                         mchEl.value = mchVal.toFixed(1);
