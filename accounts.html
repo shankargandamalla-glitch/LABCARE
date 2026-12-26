@@ -56,7 +56,22 @@
         .table-responsive { flex-grow: 1; overflow-y: auto; max-height: calc(100vh - 300px); width: 100%; }
         .table-clean th { font-size: 0.78rem; font-weight: 700; color: #334155; background: #e2e8f0; padding: 10px; border: none; text-transform: uppercase; position: sticky; top: 0; z-index: 10; }
         .table-clean td { font-size: 0.84rem; vertical-align: middle; padding: 10px; border: none; border-bottom: 1px solid #f1f5f9; }
+        @media (max-width: 768px) {
+            body { overflow-y: auto !important; }
+            .app-container { display: block !important; height: auto !important; overflow: visible !important; }
+            .main-content {
+                width: 100% !important;
+                height: auto !important;
+                padding: 12px !important;
+                padding-top: 56px !important;
+            }
+            .table-responsive {
+                max-height: none !important;
+                overflow-x: auto !important;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 
@@ -89,9 +104,9 @@
                         <i class="fa-solid fa-calculator text-primary me-2"></i> Executive Financial Accounts & Ledger
                         <span id="activePeriodBadge" class="badge bg-info text-dark ms-2" style="font-size: 0.72rem;">Today's Accounts</span>
                     </h4>
-                    <small class="text-muted">Default shows Today's combined In-Lab &amp; Out-Lab accounts; use Date Range for custom dates.</small>
+                    <small class="text-muted">Default shows Today's combined In-Lab & Out-Lab accounts; use Date Range for custom dates.</small>
                 </div>
-                <div class="d-flex gap-2 align-items-center">
+                <div class="d-flex gap-2 align-items-center flex-wrap">
                     <span id="lockUnlockBtnContainer"></span>
                     <a href="dashboard.html" class="btn btn-outline-dark btn-sm fw-bold shadow-none"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</a>
                     <button type="button" class="btn btn-outline-danger btn-sm fw-bold shadow-none" onclick="resetAccountsLedger()">
@@ -102,21 +117,21 @@
             
             <!-- Filter Bar -->
             <div class="row g-2 mb-3 bg-light p-2 rounded-3 border align-items-end">
-                <div class="col-md-2">
+                <div class="col-md-2 col-6">
                     <label class="form-label small fw-bold mb-1">From Date</label>
                     <input type="date" class="form-control form-control-sm" id="fromDate" onchange="filterLedger()">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-2 col-6">
                     <label class="form-label small fw-bold mb-1">To Date</label>
                     <input type="date" class="form-control form-control-sm" id="toDate" onchange="filterLedger()">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-3 col-12">
                     <label class="form-label small fw-bold mb-1">Referred Doctor (In-Lab + Out-Lab)</label>
                     <select class="form-select form-select-sm" id="doctorFilter" onchange="filterLedger()">
                         <option value="">All Doctors</option>
                     </select>
                 </div>
-                <div class="col-md-5 d-flex gap-2 flex-wrap">
+                <div class="col-md-5 col-12 d-flex gap-2 flex-wrap">
                     <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="filterLedger()"><i class="fa-solid fa-filter me-1"></i> Search</button>
                     <button type="button" class="btn btn-info btn-sm fw-bold text-dark" onclick="setTodayFilter()" title="Show Today's Accounts"><i class="fa-solid fa-calendar-day me-1"></i> Today</button>
                     <button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="showAllDatesLedger()" title="Show All Dates"><i class="fa-solid fa-calendar-days me-1"></i> All Dates</button>
@@ -126,31 +141,31 @@
 
             <!-- Financial Summary Cards -->
             <div class="row g-2 mb-3">
-                <div class="col-md">
+                <div class="col-6 col-md">
                     <div class="stat-card bg-primary">
                         <small class="opacity-75 fw-bold text-uppercase">1. Collections</small>
                         <h4 class="fw-bold m-0" id="totalCollections">₹XXXX</h4>
                     </div>
                 </div>
-                <div class="col-md">
+                <div class="col-6 col-md">
                     <div class="stat-card bg-secondary">
                         <small class="opacity-75 fw-bold text-uppercase">2. Reagent Cost</small>
                         <h4 class="fw-bold m-0" id="reagentExpenses">₹XXXX</h4>
                     </div>
                 </div>
-                <div class="col-md">
+                <div class="col-6 col-md">
                     <div class="stat-card bg-danger">
                         <small class="opacity-75 fw-bold text-uppercase">3. Out-Lab Cost</small>
                         <h4 class="fw-bold m-0" id="outlabExpenses">₹XXXX</h4>
                     </div>
                 </div>
-                <div class="col-md">
+                <div class="col-6 col-md">
                     <div class="stat-card bg-dark">
                         <small class="opacity-75 fw-bold text-uppercase">4. Doctor Comm</small>
                         <h4 class="fw-bold m-0" id="doctorPayouts">₹XXXX</h4>
                     </div>
                 </div>
-                <div class="col-md">
+                <div class="col-12 col-md">
                     <div class="stat-card bg-success">
                         <small class="opacity-75 fw-bold text-uppercase">5. Net Profit</small>
                         <h4 class="fw-bold m-0" id="netLabProfit">₹XXXX</h4>
@@ -224,6 +239,26 @@
 
         loadDoctorsDropdown();
         filterLedger();
+
+        // Mobile Sidebar Menu Toggle
+        if (document.querySelector('.sidebar')) {
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn';
+            btn.innerHTML = '<i class="fa-solid fa-bars"></i> Menu';
+            const overlay = document.createElement('div');
+            overlay.className = 'mobile-overlay';
+            document.body.appendChild(btn);
+            document.body.appendChild(overlay);
+            const sidebar = document.querySelector('.sidebar');
+            btn.onclick = () => {
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            };
+            overlay.onclick = () => {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            };
+        }
     });
 
     function unlockAccountsLedger() {
