@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Doctor Commission Summary</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; overflow: hidden; }
+        .app-container { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+        
+        .sidebar { 
+            width: 270px !important; 
+            min-width: 270px !important; 
+            max-width: 270px !important; 
+            background: #ffffff; 
+            border-right: 1px solid #cbd5e1; 
+            display: flex; 
+            flex-direction: column; 
+            flex-shrink: 0; 
+            height: 100vh; 
+            overflow-y: auto; 
+        }
+        .sidebar-brand { padding: 18px 20px; font-weight: 800; font-size: 1.1rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; background: #fff; position: sticky; top: 0; z-index: 10; }
+        .sidebar-menu { list-style: none; padding: 10px; margin: 0; overflow-y: auto; flex-grow: 1; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.85rem; border-radius: 8px; margin-bottom: 4px; transition: all 0.2s; white-space: nowrap; cursor: pointer; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+        
+        .main-content { 
+            flex-grow: 1; 
+            height: 100vh; 
+            overflow-y: auto; 
+            padding: 25px; 
+            background: #f8fafc; 
+            box-sizing: border-box; 
+        }
+        .card-box { 
+            background: #ffffff; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 12px; 
+            padding: 20px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02); 
+            margin-bottom: 20px; 
+        }
+        .table-clean th { font-size: 0.82rem; font-weight: 700; color: #334155; background: #e2e8f0; padding: 12px 10px; border: none; text-transform: uppercase; }
+        .table-clean td { font-size: 0.85rem; vertical-align: middle; padding: 10px; border: none; border-bottom: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-brand"><i class="fa-solid fa-flask-vial text-primary"></i> SWARNA LIS</div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html"><i class="fa-solid fa-file-waveform"></i> Report Queue</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
+            <li><a href="backup.html"><i class="fa-solid fa-database"></i> Backup & Restore</a></li>
+            <li><a href="doctor_summary.html" class="active"><i class="fa-solid fa-user-doctor"></i> Doctor Commission</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents Inventory</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-boxes-stacked"></i> Packages</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="card-box">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2">
+                <div>
+                    <h4 class="fw-bold text-dark m-0"><i class="fa-solid fa-user-doctor text-primary me-2"></i> Doctor-wise Referral & Commission Audit</h4>
+                    <small class="text-muted">Track patient referrals, total business volume, and payable doctor commissions.</small>
+                </div>
+                <a href="dashboard.html" class="btn btn-outline-dark btn-sm fw-bold shadow-none"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-clean align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Referred Doctor</th>
+                            <th class="text-center">Total Patients</th>
+                            <th class="text-end">Total Business (₹)</th>
+                            <th class="text-end">Total Commission Payable (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doctorSummaryTableBody">
+                        <tr><td colspan="4" class="text-center text-muted py-3">No referral records found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        loadDoctorSummary();
+    });
+
+    function loadDoctorSummary() {
+        let patients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let outlabRecords = JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || [];
+        let savedDoctors = JSON.parse(localStorage.getItem('swarnaDoctorsList')) || [];
+        
+        let doctorMap = {};
+
+        // 1. Process Main Lab Patients
+        patients.forEach(p => {
+            let docName = (p.doctor || 'Self').trim().toUpperCase();
+            if(!doctorMap[docName]) {
+                doctorMap[docName] = { name: p.doctor || 'Self', count: 0, totalBusiness: 0, totalComm: 0 };
+            }
+
+            let net = parseFloat(p.netAmount || p.total || 0);
+            doctorMap[docName].count += 1;
+            doctorMap[docName].totalBusiness += net;
+
+            // Calculate Commission
+            let docObj = savedDoctors.find(d => d.name && d.name.trim().toUpperCase() === docName);
+            let commPct = docObj ? (parseFloat(docObj.comm) || 0) : (docName !== 'SELF' ? 50 : 0);
+            let commAmt = (net * commPct) / 100;
+            doctorMap[docName].totalComm += commAmt;
+        });
+
+        // 2. Process Out-Lab Records
+        outlabRecords.forEach(o => {
+            let docName = (o.doctor || 'Self').trim().toUpperCase();
+            if(!doctorMap[docName]) {
+                doctorMap[docName] = { name: o.doctor || 'Self', count: 0, totalBusiness: 0, totalComm: 0 };
+            }
+
+            let fee = parseFloat(o.fee || o.billAmount || 0);
+            let comm = parseFloat(o.comm || 0);
+
+            doctorMap[docName].count += 1;
+            doctorMap[docName].totalBusiness += fee;
+            doctorMap[docName].totalComm += comm;
+        });
+
+        let tbody = document.getElementById('doctorSummaryTableBody');
+        tbody.innerHTML = '';
+
+        let keys = Object.keys(doctorMap);
+        if(keys.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No referral records found.</td></tr>`;
+            return;
+        }
+
+        keys.forEach(docKey => {
+            let d = doctorMap[docKey];
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold text-dark text-uppercase">${d.name}</td>
+                    <td class="text-center fw-bold"><span class="badge bg-primary px-2 py-1">${d.count}</span></td>
+                    <td class="text-end fw-bold text-success">₹${d.totalBusiness.toFixed(0)}</td>
+                    <td class="text-end fw-bold text-danger">₹${d.totalComm.toFixed(0)}</td>
+                </tr>
+            `;
+        });
+    }
+</script>
+</html>

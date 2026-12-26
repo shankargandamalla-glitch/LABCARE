@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Out-Lab Tests Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; }
+        .app-container { display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 260px; background: #ffffff; border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; }
+        .sidebar-brand { padding: 20px; font-weight: 800; font-size: 1.1rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { list-style: none; padding: 15px 10px; margin: 0; overflow-y: auto; flex-grow: 1; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 12px 15px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.88rem; border-radius: 8px; margin-bottom: 5px; transition: all 0.2s; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+        .main-content { flex-grow: 1; overflow-y: auto; padding: 25px; background: #f8fafc; }
+        .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+
+        body:not(.admin-finance-visible) .admin-finance-col {
+            display: none !important;
+        }
+        
+        @media print {
+            body { background: #fff; padding: 0; }
+            .sidebar, .no-print { display: none !important; }
+            .main-content { padding: 0; }
+            .card-box { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="sidebar no-print">
+        <div class="sidebar-brand"><i class="fa-solid fa-flask-vial text-primary"></i> SWARNA LIS</div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html"><i class="fa-solid fa-file-waveform"></i> Report Queue</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
+            <li><a href="backup.html"><i class="fa-solid fa-database"></i> Backup & Restore</a></li>
+            <li><a href="doctor_summary.html"><i class="fa-solid fa-user-doctor"></i> Doctor Commission</a></li>
+            <li><a href="all_tests.html"><i class="fa-solid fa-folder-open"></i> All Tests Records</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html" class="active"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents Inventory</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-boxes-stacked"></i> Packages</a></li>
+            <li><a href="offers.html"><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp Offers</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom no-print flex-wrap gap-2">
+            <div>
+                <h4 class="fw-bold text-dark m-0"><i class="fa-solid fa-truck-medical text-primary me-2"></i> Out-Lab Tests, Costs Tracker & Bill Generator</h4>
+                <small class="text-muted">Unlimited IndexedDB report attachments, direct file share &amp; WhatsApp alerts.</small>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <button type="button" class="btn btn-outline-warning btn-sm fw-bold text-dark" onclick="cleanupLegacyLocalStorageFiles()" title="Free up full browser storage">
+                    <i class="fa-solid fa-broom me-1"></i> Free Storage
+                </button>
+                <div id="outlabAdminToggleWrap"></div>
+            </div>
+        </div>
+        <div class="card-box bg-light no-print">
+            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-plus me-1 text-success"></i> New Out-Lab Sample Entry &amp; Direct Bill</h6>
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Patient Name *</label><input type="text" id="outPatientName" class="form-control form-control-sm" placeholder="Full Name"></div>
+                <div class="col-md-2"><label class="form-label small fw-bold text-muted">Mobile (WhatsApp)</label><input type="text" id="outMobile" class="form-control form-control-sm" placeholder="Mobile"></div>
+                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Test Name *</label><input type="text" id="outTestName" class="form-control form-control-sm" placeholder="e.g. TFT / HBA1c"></div>
+                <div class="col-md-2"><label class="form-label small fw-bold text-muted">Patient Fee (₹) *</label><input type="number" id="outFee" class="form-control form-control-sm" placeholder="Charged"></div>
+                <div class="col-md-2 admin-finance-col"><label class="form-label small fw-bold text-muted">Out-Lab Cost (₹) *</label><input type="number" id="outCost" class="form-control form-control-sm" placeholder="Paid to Lab" value="0"></div>
+                <div class="col-md-3"><label class="form-label small fw-bold text-muted">Referring Doctor</label><select id="outDoctor" class="form-select form-select-sm"><option value="DR. M JAYASREE, MBBS, DA, DGO">DR. M JAYASREE</option><option value="SELF">SELF</option></select></div>
+                <div class="col-md-3 admin-finance-col"><label class="form-label small fw-bold text-muted">Doctor Comm (₹)</label><input type="number" id="outDocComm" class="form-control form-control-sm" value="0"></div>
+                <div class="col-md-6 d-flex align-items-end"><button type="button" class="btn btn-success btn-sm fw-bold w-100 py-2" onclick="saveOutLabTest()">Save &amp; Generate Bill</button></div>
+            </div>
+        </div>
+        <div class="card-box">
+            <h6 class="fw-bold text-dark mb-3 no-print">All Out-Lab Samples Ledger <span class="badge bg-primary ms-1" style="font-size: 0.72rem;">Latest First</span></h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient Name</th>
+                            <th>Phone</th>
+                            <th>Doctor</th>
+                            <th>Test Name</th>
+                            <th class="text-end">Fee</th>
+                            <th class="text-end admin-finance-col">Cost</th>
+                            <th class="text-end admin-finance-col">Comm</th>
+                            <th class="text-end admin-finance-col">Profit</th>
+                            <th class="text-end no-print">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="outLabTableBody"><tr><td colspan="10" class="text-center text-muted py-3">No out-lab records found.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden File Input for Attaching / Sending Out-Lab Report -->
+<input type="file" id="outlabReportFileInput" accept=".pdf,image/*" class="d-none" onchange="handleReportFileSelected(event)">
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const OUTLAB_FINANCE_UNLOCK_KEY = 'swarnaOutlabFinanceUnlocked';
+    const IDB_NAME = 'SwarnaOutLabReportsDB';
+    const IDB_STORE = 'reports';
+    let pendingAttachRecordId = null;
+    let openWhatsAppAfterAttach = false;
+
+    function openReportsDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function(e) {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(IDB_STORE)) {
+                    db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function saveReportBlobToIDB(id, blob, fileName, mime) {
+        const db = await openReportsDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put({ id, blob, fileName, mime, savedAt: Date.now() });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function getReportFromIDB(id) {
+        const db = await openReportsDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(id);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function deleteReportFromIDB(id) {
+        const db = await openReportsDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function migrateAndFreeLocalStorage(silent = false) {
+        let records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        let freedCount = 0;
+
+        for (let i = 0; i < records.length; i++) {
+            const r = records[i];
+            if (r.reportDataUrl) {
+                try {
+                    const res = await fetch(r.reportDataUrl);
+                    const blob = await res.blob();
+                    const fileName = r.reportFileName || buildCleanReportFileName(r, '');
+                    await saveReportBlobToIDB(r.id, blob, fileName, r.reportMime || blob.type);
+                    r.hasAttachedReport = true;
+                    r.reportFileName = fileName;
+                } catch (e) {}
+                delete r.reportDataUrl;
+                delete r.reportMime;
+                freedCount++;
+            }
+        }
+
+        if (freedCount > 0) {
+            localStorage.setItem('swarnaOutLabRecords', JSON.stringify(records));
+        }
+        if (!silent) {
+            alert(freedCount > 0
+                ? `✅ పాత ${freedCount} రిపోర్ట్ ఫైల్స్ సురక్షితంగా IndexedDB కి మార్చబడ్డాయి మరియు Browser Storage ఖాళీ అయింది!`
+                : '✅ Browser Storage ఇప్పటికే క్లీన్‌గా ఉంది!');
+        }
+        loadOutLabRecords();
+    }
+
+    function cleanupLegacyLocalStorageFiles() {
+        migrateAndFreeLocalStorage(false);
+    }
+
+    function isAdminFinanceAllowed() {
+        try {
+            const session = JSON.parse(sessionStorage.getItem('swarnaLoggedInStaff'));
+            if (session && String(session.role || '').toLowerCase() === 'admin') {
+                return true;
+            }
+        } catch (e) {}
+        return sessionStorage.getItem(OUTLAB_FINANCE_UNLOCK_KEY) === 'true';
+    }
+
+    function applyOutlabFinanceVisibility() {
+        const allowed = isAdminFinanceAllowed();
+        document.body.classList.toggle('admin-finance-visible', allowed);
+
+        const wrap = document.getElementById('outlabAdminToggleWrap');
+        if (!wrap) return;
+
+        let isSessionAdmin = false;
+        try {
+            const session = JSON.parse(sessionStorage.getItem('swarnaLoggedInStaff'));
+            if (session && String(session.role || '').toLowerCase() === 'admin') isSessionAdmin = true;
+        } catch (e) {}
+
+        if (isSessionAdmin) {
+            wrap.innerHTML = `<span class="badge bg-dark"><i class="fa-solid fa-user-shield me-1"></i> Admin View (Cost &amp; Comm Visible)</span>`;
+        } else if (allowed) {
+            wrap.innerHTML = `<button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="lockOutlabFinance()"><i class="fa-solid fa-lock me-1"></i> Hide Cost &amp; Comm</button>`;
+        } else {
+            wrap.innerHTML = `<button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="unlockOutlabFinance()"><i class="fa-solid fa-lock me-1"></i> Admin Cost &amp; Comm</button>`;
+        }
+    }
+
+    function unlockOutlabFinance() {
+        const enteredPin = prompt("🔒 Admin PIN ఎంటర్ చేసి Out-Lab Cost & Commission చూడండి:");
+        const correctPin = localStorage.getItem('swarnaAdminPin') || '1234';
+        if (enteredPin === correctPin) {
+            sessionStorage.setItem(OUTLAB_FINANCE_UNLOCK_KEY, 'true');
+            applyOutlabFinanceVisibility();
+        } else if (enteredPin !== null) {
+            alert('❌ తప్పు Admin PIN!');
+        }
+    }
+
+    function lockOutlabFinance() {
+        sessionStorage.removeItem(OUTLAB_FINANCE_UNLOCK_KEY);
+        applyOutlabFinanceVisibility();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        applyOutlabFinanceVisibility();
+        migrateAndFreeLocalStorage(true);
+    });
+
+    function formatOutLabDateTime(dateObj) {
+        const dd = String(dateObj.getDate()).padStart(2, '0');
+        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const yyyy = dateObj.getFullYear();
+        const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `${dd}/${mm}/${yyyy}, ${timeStr}`;
+    }
+
+    function ensureRecordIds(records) {
+        let changed = false;
+        const normalized = records.map((r, idx) => {
+            if (!r.id) {
+                changed = true;
+                return { ...r, id: 'OUT-LEGACY-' + idx + '-' + Date.now() };
+            }
+            return r;
+        });
+        if (changed) {
+            localStorage.setItem('swarnaOutLabRecords', JSON.stringify(normalized));
+        }
+        return normalized;
+    }
+
+    function escapeAttr(str) {
+        return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function buildCleanReportFileName(record, originalFileName) {
+        const cleanPart = (val, fallback) => {
+            const s = String(val || fallback || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+            return s || fallback;
+        };
+        const pName = cleanPart(record.name, 'PATIENT');
+        const tName = cleanPart(record.testName, 'TEST');
+
+        let ext = '.pdf';
+        if (originalFileName && originalFileName.includes('.')) {
+            const rawExt = '.' + originalFileName.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (rawExt.length > 1 && rawExt.length <= 6) ext = rawExt;
+        }
+        return `${pName}_${tName}${ext}`;
+    }
+
+    function buildWhatsAppMessageText(r) {
+        return `నమస్కారం ${(r.name || 'Patient').toUpperCase()} గారు,\n\n` +
+               `🏥 *స్వర్ణ డయాగ్నోస్టిక్స్ (Swarna Diagnostics, Manuguru)* లో మీ మెడికల్ Out-Lab రిపోర్ట్ సిద్ధమైంది. టెస్ట్ వివరాలు:\n\n` +
+               `- టెస్ట్: *${r.testName || ''}*\n` +                    
+               `- తేదీ: ${r.date || ''}\n` +
+               `- రిఫర్ చేసిన డాక్టర్: ${r.doctor || 'Self'}\n\n` +
+               `📍 చిరునామా: శ్రావ్య నర్సింగ్ హోమ్ , మణుగూరు.\n` +
+               `📞 ఫోన్: 9494838405`;
+    }
+
+    function triggerAttachReport(recordId, autoSendWhatsApp = false) {
+        pendingAttachRecordId = recordId;
+        openWhatsAppAfterAttach = autoSendWhatsApp;
+        const input = document.getElementById('outlabReportFileInput');
+        input.value = '';
+        input.click();
+    }
+
+    async function handleReportFileSelected(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file || !pendingAttachRecordId) return;
+
+        let records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        const idx = records.findIndex(item => item.id === pendingAttachRecordId);
+        if (idx === -1) {
+            alert('రికార్డ్ దొరకలేదు!');
+            pendingAttachRecordId = null;
+            return;
+        }
+
+        const cleanName = buildCleanReportFileName(records[idx], file.name);
+        try {
+            await saveReportBlobToIDB(pendingAttachRecordId, file, cleanName, file.type);
+            records[idx].hasAttachedReport = true;
+            records[idx].reportFileName = cleanName;
+            delete records[idx].reportDataUrl;
+            localStorage.setItem('swarnaOutLabRecords', JSON.stringify(records));
+
+            const targetId = pendingAttachRecordId;
+            const shouldSendWa = openWhatsAppAfterAttach;
+            pendingAttachRecordId = null;
+            openWhatsAppAfterAttach = false;
+
+            loadOutLabRecords();
+
+            if (shouldSendWa) {
+                await sendReportAndWhatsApp(targetId);
+            } else {
+                alert(`✅ రిపోర్ట్ సేవ్ అయింది!\nఫైల్ పేరు: ${cleanName}`);
+            }
+        } catch (err) {
+            alert('❌ రిపోర్ట్ సేవ్ చేయడంలో లోపం జరిగింది: ' + err.message);
+            pendingAttachRecordId = null;
+            openWhatsAppAfterAttach = false;
+        }
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    async function downloadAttachedReport(recordId) {
+        const records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        const r = records.find(item => item.id === recordId);
+        const stored = await getReportFromIDB(recordId);
+
+        if (!stored || !stored.blob) {
+            alert('ఈ రికార్డుకు రిపోర్ట్ ఫైల్ ఇంకా అటాచ్ చేయలేదు!');
+            return;
+        }
+
+        const downloadName = stored.fileName || (r && r.reportFileName) || buildCleanReportFileName(r || {}, '');
+        triggerBlobDownload(stored.blob, downloadName);
+    }
+
+    // Share Sheet సపోర్ట్ ఉన్న చోట (మొబైల్ / సపోర్టెడ్ బ్రౌజర్) నేరుగా WhatsApp/యాప్‌కి PDF ఫైల్ షేర్ చేస్తుంది
+    async function shareReportFileDirect(recordId) {
+        const records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        const r = records.find(item => item.id === recordId);
+        if (!r) {
+            alert('రికార్డ్ దొరకలేదు!');
+            return;
+        }
+        const stored = await getReportFromIDB(recordId);
+        if (!stored || !stored.blob) {
+            alert('ముందుగా రిపోర్ట్ ఫైల్ అటాచ్ చేయండి!');
+            return;
+        }
+
+        const cleanName = stored.fileName || r.reportFileName || buildCleanReportFileName(r, '');
+        const mimeType = stored.blob.type || stored.mime || 'application/pdf';
+        const shareFile = new File([stored.blob], cleanName, { type: mimeType });
+
+        if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+            try {
+                await navigator.share({
+                    title: cleanName,
+                    text: buildWhatsAppMessageText(r),
+                    files: [shareFile]
+                });
+                return;
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+
+        // Desktop Chrome లో Share sheet లేకపోతే పేరుగల ఫైల్ డౌన్‌లోడ్ చేసి WhatsApp చాట్ ఓపెన్ చేస్తుంది
+        triggerBlobDownload(stored.blob, cleanName);
+        openWhatsAppChatForRecord(r);
+    }
+
+    function openWhatsAppChatForRecord(r) {
+        let rawPhone = String(r.phone || '').replace(/\D/g, '');
+        if (!rawPhone || rawPhone.length < 10) {
+            let entered = prompt("పేషెంట్ 10 అంకెల WhatsApp నెంబర్ ఎంటర్ చేయండి:");
+            if (!entered) return;
+            rawPhone = entered.replace(/\D/g, '');
+        }
+        if (rawPhone.length === 10) {
+            rawPhone = '91' + rawPhone;
+        }
+        const message = buildWhatsAppMessageText(r);
+        const waUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(message)}`;
+        window.open(waUrl, '_blank');
+    }
+
+    async function removeAttachedReport(recordId) {
+        if (!confirm('అటాచ్ చేసిన రిపోర్ట్ ఫైల్ తొలగించాలా? (రికార్డ్ అలాగే ఉంటుంది)')) return;
+        await deleteReportFromIDB(recordId);
+        let records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        const idx = records.findIndex(item => item.id === recordId);
+        if (idx !== -1) {
+            records[idx].hasAttachedReport = false;
+            records[idx].reportFileName = '';
+            localStorage.setItem('swarnaOutLabRecords', JSON.stringify(records));
+        }
+        loadOutLabRecords();
+    }
+    
+    function saveOutLabTest() {
+        let name = document.getElementById('outPatientName').value.trim();
+        let test = document.getElementById('outTestName').value.trim();
+        let fee = parseFloat(document.getElementById('outFee').value) || 0;
+        let cost = parseFloat(document.getElementById('outCost').value) || 0;
+        let comm = parseFloat(document.getElementById('outDocComm').value) || 0;
+        
+        if(!name || !test || fee <= 0) { 
+            alert('దయచేసి వివరాలు సరిగ్గా ఎంటర్ చేయండి!'); 
+            return; 
+        }
+
+        let nowObj = new Date();
+        let currentDate = formatOutLabDateTime(nowObj);
+        let outId = 'OUT-' + nowObj.getTime();
+        let profitVal = fee - (cost + comm);
+
+        let record = { 
+            id: outId,
+            patientId: outId,
+            date: currentDate, 
+            name: name.toUpperCase(), 
+            phone: document.getElementById('outMobile').value || 'N/A', 
+            doctor: document.getElementById('outDoctor').value, 
+            testName: test.toUpperCase(), 
+            fee: fee,
+            grossAmount: fee,
+            netAmount: fee,
+            paidAmount: fee,
+            balanceDue: 0,
+            cost: cost,
+            outLabCost: cost,
+            comm: comm,
+            doctorPayout: comm,
+            profit: profitVal,
+            source: 'outlab',
+            hasAttachedReport: false,
+            reportFileName: ''
+        };
+
+        let records = JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || [];
+        records.push(record);
+        localStorage.setItem('swarnaOutLabRecords', JSON.stringify(records));
+
+        alert('Out-lab record successfully save ayyindi!'); 
+        location.reload();
+    }
+
+    function loadOutLabRecords() {
+        let rawRecords = JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || [];
+        let records = ensureRecordIds(rawRecords);
+        let tbody = document.getElementById('outLabTableBody'); 
+        tbody.innerHTML = '';
+        
+        if(records.length === 0) { 
+            tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-3">No out-lab records found.</td></tr>`; 
+            return; 
+        }
+
+        records.slice().reverse().forEach((r) => {
+            let safeId = escapeAttr(r.id);
+            let hasReport = Boolean(r.hasAttachedReport || r.reportDataUrl);
+            let fileTitle = escapeAttr(r.reportFileName || buildCleanReportFileName(r, ''));
+
+            let reportButtons = hasReport
+                ? `<button type="button" class="btn btn-dark btn-sm py-0 px-2 fw-bold me-1" onclick="downloadAttachedReport('${safeId}')" title="Download ${fileTitle}"><i class="fa-solid fa-file-pdf me-1"></i> File</button>
+                   <button type="button" class="btn btn-primary btn-sm py-0 px-2 fw-bold me-1" onclick="shareReportFileDirect('${safeId}')" title="Share PDF Directly / Open WhatsApp"><i class="fa-solid fa-share-nodes"></i></button>
+                   <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 me-1" onclick="removeAttachedReport('${safeId}')" title="Remove Attached File"><i class="fa-solid fa-xmark"></i></button>`
+                : `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-bold me-1" onclick="triggerAttachReport('${safeId}', false)" title="Attach Report PDF/Photo"><i class="fa-solid fa-paperclip"></i></button>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${r.date || ''}</td>
+                    <td class="fw-bold text-uppercase">${r.name || ''}</td>
+                    <td>${r.phone || 'N/A'}</td>
+                    <td>${r.doctor || 'Self'}</td>
+                    <td class="fw-semibold text-primary">${r.testName || ''}</td>
+                    <td class="text-end fw-bold">₹${r.fee || 0}</td>
+                    <td class="text-end text-danger admin-finance-col">₹${r.cost || 0}</td>
+                    <td class="text-end text-warning admin-finance-col">₹${r.comm || 0}</td>
+                    <td class="text-end text-success fw-bold admin-finance-col">₹${r.profit || 0}</td>
+                    <td class="text-end no-print">
+                        ${reportButtons}
+                        <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold me-1" onclick="sendReportAndWhatsApp('${safeId}')" title="Download Named Report & Open WhatsApp"><i class="fa-brands fa-whatsapp me-1"></i> Send</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold me-1" onclick="printOutLabBill('${safeId}')">Bill</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="deleteOutLabRecord('${safeId}')"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function sendReportAndWhatsApp(recordId) {
+        let records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        let r = records.find(item => item.id === recordId);
+        if (!r) {
+            alert('రికార్డ్ దొరకలేదు!');
+            return;
+        }
+
+        const stored = await getReportFromIDB(recordId);
+
+        if (!stored || !stored.blob) {
+            const pickNow = confirm(`"${r.name} - ${r.testName}" రిపోర్ట్ ఫైల్ ఇంకా అటాచ్ చేయలేదు.\n\nOK నొక్కితే ఇప్పుడే PDF/ఫోటో ఎంచుకొని, ఆటోమేటిక్‌గా పేరుతో సేవ్ చేసి WhatsApp ఓపెన్ అవుతుంది!`);
+            if (pickNow) {
+                triggerAttachReport(recordId, true);
+                return;
+            }
+        } else {
+            const cleanName = stored.fileName || r.reportFileName || buildCleanReportFileName(r, '');
+            triggerBlobDownload(stored.blob, cleanName);
+        }
+
+        openWhatsAppChatForRecord(r);
+    }
+
+    async function deleteOutLabRecord(recordId) {
+        if(confirm('ఈ అవుట్-ల్యాబ్ రికార్డును తొలగించాలా?')) {
+            await deleteReportFromIDB(recordId);
+            let records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+            records = records.filter(item => item.id !== recordId);
+            localStorage.setItem('swarnaOutLabRecords', JSON.stringify(records));
+            alert('రికార్డ్ విజయవంతంగా తొలగించబడింది!');
+            location.reload();
+        }
+    }
+
+    function printOutLabBill(recordId) {
+        let records = ensureRecordIds(JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || []);
+        let r = records.find(item => item.id === recordId);
+        if (!r) {
+            alert('బిల్ రికార్డ్ దొరకలేదు!');
+            return;
+        }
+
+        let billWindow = window.open('', '_blank');
+        if (!billWindow) {
+            alert('దయచేసి బ్రౌజర్‌లో Pop-up blocker ని Allow చేయండి!');
+            return;
+        }
+
+        const closingScriptTag = '<' + '/script>';
+        const feeVal = parseFloat(r.fee || 0);
+        const cleanDocTitle = `${(r.name || 'PATIENT').toUpperCase()}_${(r.testName || 'OUTLAB').toUpperCase()}_${r.id || 'BILL'}`.replace(/[^A-Z0-9_]+/g, '_');
+
+        const billHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${cleanDocTitle}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 12px; color: #000; background: #fff; font-size: 0.78rem; }
+        .bill-container { max-width: 680px; margin: 0 auto; border: 1.5px solid #000; padding: 12px 16px; border-radius: 6px; }
+        .header { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+        .sign-section { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding-top: 6px; border-top: 1px dashed #64748b; }
+        .stamp-box { width: 185px; text-align: center; }
+        .stamp-space { height: 30px; }
+        .stamp-line { border-top: 1px solid #000; padding-top: 2px; font-size: 0.72rem; font-weight: 700; }
+        @media print {
+            body { padding: 4mm; }
+            .bill-container { max-width: 100%; border-width: 1px; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bill-container">
+        <div class="header">
+            <h4 class="fw-bold text-uppercase m-0" style="color: #0284c7;">Swarna Diagnostics</h4>
+            <p class="m-0" style="font-size: 0.7rem;">Sravya Nursing Home, Opp: Old Petrol Bunk, Bandarugudem, Manuguru | Cell: 9603763369</p>
+            <div class="fw-bold mt-1 text-dark text-decoration-underline" style="font-size: 0.8rem;">OUT-LAB TEST BILL</div>
+        </div>
+        <div class="row mb-2" style="font-size: 0.75rem;">
+            <div class="col-6">
+                <div><strong>Patient Name:</strong> <span class="text-uppercase fw-bold">${r.name || ''}</span></div>
+                <div><strong>Mobile:</strong> ${r.phone || 'N/A'}</div>
+            </div>
+            <div class="col-6 text-end">
+                <div><strong>ID:</strong> <span class="fw-bold">${r.id || ''}</span></div>
+                <div><strong>Date:</strong> ${r.date || ''}</div>
+                <div><strong>Doctor:</strong> ${r.doctor || 'Self'}</div>
+            </div>
+        </div>
+        <table class="table table-bordered table-sm align-middle mb-2" style="font-size: 0.76rem;">
+            <thead class="table-light">
+                <tr>
+                    <th>Test Description</th>
+                    <th class="text-end" style="width: 110px;">Amount (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fw-bold">${r.testName || ''} (Out-Lab Referral)</td>
+                    <td class="text-end fw-bold">₹${feeVal}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th class="text-end">Total Paid Amount:</th>
+                    <th class="text-end text-success">₹${feeVal}</th>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="sign-section">
+            <div class="text-muted" style="font-size: 0.68rem;">
+                <div>Thank you for choosing Swarna Diagnostics!</div>
+                <div><i>Computer Generated Bill</i></div>
+            </div>
+            <div class="stamp-box">
+                <div class="fw-bold" style="font-size: 0.73rem;">For Swarna Diagnostics</div>
+                <div class="stamp-space"></div>
+                <div class="stamp-line">Stamp &amp; Signature</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() { window.print(); }, 300);
+        });
+    ${closingScriptTag}
+</body>
+</html>`;
+
+        billWindow.document.open();
+        billWindow.document.write(billHtml);
+        billWindow.document.close();
+    }
+</script>
+</body>
+</html>

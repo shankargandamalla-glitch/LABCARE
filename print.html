@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Clinical Lab Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #cbd5e1; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #000; margin: 0; padding: 10px; }
+        
+        /* Custom Paper Layout: 210mm x 295mm | Top: 44mm | Right: 12mm | Bottom: 22mm | Left: 12mm */
+        .report-page { 
+            background: #ffffff; 
+            width: 210mm; 
+            min-height: 295mm; 
+            max-height: 295mm;
+            margin: 0 auto 10mm auto; 
+            padding: 44mm 12mm 22mm 12mm; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.15); 
+            position: relative; 
+            box-sizing: border-box; 
+            page-break-after: always; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        
+        /* Top Action Buttons Bar */
+        .action-bar { background: #1e293b; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; max-width: 210mm; margin-left: auto; margin-right: auto; flex-wrap: wrap; gap: 8px; }
+
+        /* Letterhead Background Watermark */
+        .letterhead-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('letterhead.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .report-content-wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%; flex-grow: 1; }
+
+        /* Patient Header Box */
+        .patient-box-wrapper { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 3px 0; margin-bottom: 4px; }
+        .patient-header-grid { font-size: 0.8rem; }
+        .patient-header-grid table { width: 100%; border-collapse: collapse; }
+        .patient-header-grid td { padding: 1px 3px; vertical-align: top; white-space: nowrap; }
+
+        /* Department Title */
+        .dept-title { text-align: center; font-weight: 700; font-size: 0.85rem; margin-top: 4px; margin-bottom: 2px; text-transform: uppercase; text-decoration: underline; letter-spacing: 0.5px; }
+        
+        /* Main Table Header & Columns Alignment Fix */
+        .main-table-header { width: 100%; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; font-size: 0.74rem; font-weight: bold; padding: 2px 0; margin-bottom: 2px; background: #f8fafc; border-collapse: collapse; }
+        .main-table-header td { white-space: nowrap; padding: 2px 3px; }
+
+        /* Test Block */
+        .test-block { margin-bottom: 2px; page-break-inside: avoid; break-inside: avoid; }
+        .sub-test-heading { font-weight: 700; font-size: 0.78rem; color: #000; margin-top: 2px; margin-bottom: 1px; text-transform: uppercase; text-decoration: underline; }
+
+        /* Report Results Table */
+        .report-table { width: 100%; border-collapse: collapse; margin-bottom: 2px; font-size: 0.78rem; }
+        .report-table td { padding: 1px 3px; vertical-align: middle; border-bottom: none; white-space: nowrap; }
+
+        /* Exact matching column widths across Header and Data Rows */
+        .col-param { width: 35%; padding-left: 6px; }
+        .col-value { width: 25%; font-weight: bold; color: #0284c7; }
+        .col-unit  { width: 15%; color: #334155; }
+        .col-ref   { width: 25%; color: #334155; }
+
+        /* End of Report Section */
+        .report-end-section { margin-top: 4px; border-top: 1px solid #000; padding-top: 2px; text-align: center; font-weight: bold; font-size: 0.76rem; text-transform: uppercase; }
+
+        /* Footer Signature with QR Code */
+        .report-footer { border-top: 1.5px solid #000; padding-top: 4px; padding-bottom: 0mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.74rem; margin-top: auto; margin-bottom: 0mm; }
+        
+        @page {
+            size: 210mm 295mm;
+            margin: 0mm;
+        }
+
+        @media print {
+            body { background: none; padding: 0; margin: 0; }
+            .letterhead-bg { display: none !important; }
+            .report-page { 
+                box-shadow: none; 
+                margin: 0; 
+                width: 210mm; 
+                height: 295mm; 
+                min-height: 295mm; 
+                max-height: 295mm; 
+                padding: 44mm 12mm 22mm 12mm; 
+                page-break-after: always; 
+                background: transparent !important; 
+                overflow: hidden; 
+            }
+            .report-footer { margin-bottom: 0mm; padding-bottom: 0mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Action Toolbar -->
+<div class="action-bar no-print">
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-light btn-sm fw-bold px-3 text-primary" onclick="window.print()"><i class="fa-solid fa-print me-1"></i> Print</button>
+        <button class="btn btn-success btn-sm fw-bold px-3" onclick="sendWhatsApp()"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</button>
+    </div>
+    
+    <div class="d-flex align-items-center gap-1">
+        <button class="btn btn-outline-light btn-sm fw-bold px-2" onclick="navigatePatient(-1)" title="Previous Patient"><i class="fa-solid fa-arrow-left me-1"></i> Prev</button>
+        <button class="btn btn-outline-light btn-sm fw-bold px-2" onclick="navigatePatient(1)" title="Next Patient">Next <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        <button class="btn btn-success btn-sm fw-bold px-3 ms-2" onclick="window.location.href='index.html'"><i class="fa-solid fa-user-plus me-1"></i> New Patient</button>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-warning btn-sm fw-bold px-2 text-dark" onclick="window.location.href='report.html'"><i class="fa-solid fa-pen-to-square me-1"></i> Edit</button>
+        <button class="btn btn-outline-light btn-sm fw-bold px-2" onclick="window.location.href='dashboard.html'"><i class="fa-solid fa-chart-pie me-1"></i> Home</button>
+    </div>
+</div>
+
+<div id="reportPagesContainer"></div>
+
+<script>
+    const deptOrderList = ['HAEMATOLOGY', 'SEROLOGY', 'BIOCHEMISTRY', 'PATHOLOGY', 'OUT-LAB', 'PACKAGES'];
+
+    const testTemplatesMap = {
+        'CBC': { dept: 'HAEMATOLOGY', params: [
+            { key: "hb", name: "Hemoglobin", unit: "g/dL", ref: "M: 13.5-17.5 | F: 12.0-15.5" },
+            { key: "tlc", name: "Total Leukocyte Count (TLC)", unit: "/ cumm", ref: "4000 - 11000" },
+            { key: "rbc", name: "Red Blood Count (RBC)", unit: "million/µl", ref: "3.8 - 4.8" },
+            { key: "lymp", name: "Lymphocytes", unit: "%", ref: "20 - 45" },
+            { key: "neut", name: "Neutrophils", unit: "%", ref: "40 - 75" },            
+            { key: "mono", name: "Monocytes", unit: "%", ref: "2 - 10" },
+            { key: "eosi", name: "Eosinophils", unit: "%", ref: "1 - 5" },
+            { key: "baso", name: "Basophils", unit: "%", ref: "0 - 1" },
+            { key: "plt", name: "Platelet Count", unit: "Lakhs / cumm", ref: "1.5 - 4.5" },            
+            { key: "pcv", name: "Packed Cell Volume (PCV)", unit: "%", ref: "36 - 46" },
+            { key: "mcv", name: "Mean Corpuscular Volume (MCV)", unit: "fL", ref: "83.0 - 101.0" },
+            { key: "mch", name: "Mean Corpuscular Hemoglobin (MCH)", unit: "pg", ref: "27 - 32" },
+            { key: "mchc", name: "Mean Corpuscular Hb Concentration (MCHC)", unit: "g/dL", ref: "31.5 - 34.5" },
+            { key: "rdw_cv", name: "RDW-CV", unit: "%", ref: "11.6 - 14.0" },
+            { key: "rdw_sd", name: "RDW-SD", unit: "fL", ref: "37 - 54" },            
+            { key: "mpv", name: "Mean Platelet Volume (MPV)", unit: "fL", ref: "6.5 - 12.0" },            
+            { key: "pct", name: "Platelet Haematocrit (PCT)", unit: "%", ref: "0.1 - 0.28" },
+            { key: "plcc", name: "P-LCC", unit: "10^3/uL", ref: "30 - 90" },
+            { key: "plcr", name: "P-LCR", unit: "%", ref: "10.0 - 45.0" }            
+        ]},
+        'HB': { dept: 'HAEMATOLOGY', params: [{ key: "hb_only", name: "Hemoglobin (Hb%)", unit: "g/dL", ref: "12.0 - 17.5" }] },
+        'ESR': { dept: 'HAEMATOLOGY', params: [{ key: "esr", name: "Erythrocyte Sedimentation Rate (ESR)", unit: "mm/hr", ref: "0 - 20" }] },
+        'AEC': { dept: 'HAEMATOLOGY', params: [{ key: "aec", name: "Absolute Eosinophil Count (AEC)", unit: "/cumm", ref: "40 - 440" }] },
+        'BT_CT': { dept: 'HAEMATOLOGY', params: [{ key: "bt", name: "Bleeding Time (BT)", unit: "Mins", ref: "1 - 5" }, { key: "ct", name: "Clotting Time (CT)", unit: "Mins", ref: "4 - 10" }] },
+        'BLOOD_GROUP': { dept: 'HAEMATOLOGY', params: [
+            { key: "blood_group_type", name: "Blood Group", unit: "", ref: "A / B / AB / O" },
+            { key: "rh_typing", name: "Rh Typing", unit: "", ref: "Positive / Negative" }
+        ]},
+
+        'RA_FACTOR': { dept: 'SEROLOGY', params: [{ key: "ra", name: "Rheumatoid Arthritis (RA Factor)", unit: "IU/mL", ref: "Up to 8.0" }] },
+        'WIDAL': { dept: 'SEROLOGY', params: [
+            { key: "w_o", name: "Salmonella typhi 'O'", unit: "", ref: "Negative (< 1:80)" }, 
+            { key: "w_h", name: "Salmonella typhi 'H'", unit: "", ref: "Negative (< 1:80)" }, 
+            { key: "w_ah", name: "Salmonella paratyphi 'AH'", unit: "", ref: "Negative (< 1:80)" }, 
+            { key: "w_bh", name: "Salmonella paratyphi 'BH'", unit: "", ref: "Negative (< 1:80)" }
+        ]},
+        'DENGU': { dept: 'SEROLOGY', params: [
+            { key: "den_ns1", name: "Dengue NS1 Antigen", unit: "", ref: "Non-Reactive" },
+            { key: "den_igg", name: "Dengue IgG Antibody", unit: "", ref: "Non-Reactive" },
+            { key: "den_igm", name: "Dengue IgM Antibody", unit: "", ref: "Non-Reactive" }
+        ]},
+        'MALARIA': { dept: 'SEROLOGY', params: [
+            { key: "mal_pv", name: "Malaria Antigen - PV (Plasmodium Vivax)", unit: "", ref: "Negative" },
+            { key: "mal_pf", name: "Malaria Antigen - PF (Plasmodium Falciparum)", unit: "", ref: "Negative" }
+        ]},
+        'HBSAG': { dept: 'SEROLOGY', params: [{ key: "hbsag", name: "HBsAg (Australia Antigen)", unit: "", ref: "Non-Reactive" }] },
+        'HIV': { dept: 'SEROLOGY', params: [{ key: "hiv", name: "HIV I & II", unit: "", ref: "Non-Reactive" }] },
+        'HCV': { dept: 'SEROLOGY', params: [{ key: "hcv", name: "HCV", unit: "", ref: "Non-Reactive" }] },
+        'VDRL': { dept: 'SEROLOGY', params: [{ key: "vdrl", name: "VDRL Test", unit: "", ref: "Non-Reactive" }] },
+
+        'RBS': { dept: 'BIOCHEMISTRY', params: [{ key: "rbs", name: "Random Blood Sugar (RBS)", unit: "mg/dL", ref: "70 - 140" }] },
+        'FBS_PPBS': { dept: 'BIOCHEMISTRY', params: [{ key: "fbs", name: "Fasting Blood Sugar (FBS)", unit: "mg/dL", ref: "70 - 110" }, { key: "ppbs", name: "Post Prandial Blood Sugar (PPBS)", unit: "mg/dL", ref: "Up to 140" }] },
+        'OGTT': { dept: 'BIOCHEMISTRY', params: [
+            { header: "ORAL GLUCOSE TOLERANCE TEST (OGTT)" },
+            { key: "ogtt_f", name: "Fasting (0 Hours)", unit: "mg/dL", ref: "70 - 110" },
+            { key: "ogtt_30m", name: "After 30 Mins (1/2 Hour)", unit: "mg/dL", ref: "Up to 200" },
+            { key: "ogtt_1hr", name: "After 1 Hour", unit: "mg/dL", ref: "Up to 200" },
+            { key: "ogtt_1_5hr", name: "After 1 1/2 Hours", unit: "mg/dL", ref: "Up to 140" },
+            { key: "ogtt_2hr", name: "After 2 Hours", unit: "mg/dL", ref: "Up to 140" }
+        ]},
+        'UREA': { dept: 'BIOCHEMISTRY', params: [{ key: "urea", name: "Blood Urea", unit: "mg/dL", ref: "15 - 45" }] },
+        'CREATININE': { dept: 'BIOCHEMISTRY', params: [{ key: "creat", name: "Serum Creatinine", unit: "mg/dL", ref: "0.6 - 1.4" }] },
+        'URIC_ACID': { dept: 'BIOCHEMISTRY', params: [{ key: "uric", name: "Serum Uric Acid", unit: "mg/dL", ref: "2.6 - 7.2" }] },
+        'LFT_BILI': { dept: 'BIOCHEMISTRY', params: [{ key: "tot_bil", name: "Total Bilirubin", unit: "mg/dL", ref: "0.2 - 1.2" }, { key: "dir_bil", name: "Direct Bilirubin", unit: "mg/dL", ref: "0.0 - 0.3" }, { key: "ind_bil", name: "Indirect Bilirubin", unit: "mg/dL", ref: "0.1 - 0.9" }] },
+        'LFT': { dept: 'BIOCHEMISTRY', params: [
+            { key: "tot_bil", name: "Total Bilirubin", unit: "mg/dL", ref: "0.2 - 1.2" }, 
+            { key: "dir_bil", name: "Direct Bilirubin", unit: "mg/dL", ref: "0.0 - 0.3" }, 
+            { key: "ind_bil", name: "Indirect Bilirubin", unit: "mg/dL", ref: "0.1 - 0.9" }, 
+            { key: "sgot", name: "SGOT (AST)", unit: "U/L", ref: "Up to 35" }, 
+            { key: "sgpt", name: "SGPT (ALT)", unit: "U/L", ref: "Up to 40" }, 
+            { key: "alk", name: "Alkaline Phosphatase", unit: "U/L", ref: "40 - 129" }, 
+            { key: "prot", name: "Total Protein", unit: "g/dL", ref: "6.0 - 8.3" }, 
+            { key: "alb", name: "Serum Albumin", unit: "g/dL", ref: "3.5 - 5.0" }
+        ]},
+        'CRP': { dept: 'BIOCHEMISTRY', params: [{ key: "crp", name: "C-Reactive Protein (CRP)", unit: "mg/L", ref: "Up to 6.0" }] },
+
+        'URINE_ROUTINE': { dept: 'PATHOLOGY', params: [
+            { header: "PHYSICAL EXAMINATION" },
+            { key: "u_color", name: "Color", unit: "", ref: "Pale Yellow" },
+            { key: "u_appear", name: "Appearance / Turbidity", unit: "", ref: "Clear" },
+            { header: "CHEMICAL EXAMINATION" },
+            { key: "u_ph", name: "Reaction (pH)", unit: "", ref: "4.5 - 8.0" },
+            { key: "u_alb", name: "Protein (Albumin)", unit: "", ref: "Nil" },
+            { key: "u_sugar", name: "Glucose (Sugar)", unit: "", ref: "Nil" },
+            { key: "u_bile_s", name: "Bile Salts", unit: "", ref: "Negative" },
+            { key: "u_bile_p", name: "Bile Pigments", unit: "", ref: "Negative" },
+            { header: "MICROSCOPY" },
+            { key: "u_pus", name: "Pus Cells (Leucocytes)", unit: "/HPF", ref: "0 - 4" },
+            { key: "u_rbc", name: "Red Blood Cells (RBC)", unit: "/HPF", ref: "Nil" },
+            { key: "u_epi", name: "Epithelial Cells", unit: "/HPF", ref: "Occasional" },
+            { key: "u_casts", name: "Casts", unit: "", ref: "Nil" },
+            { key: "u_crys", name: "Crystals", unit: "", ref: "Nil" },
+            { key: "u_bac", name: "Bacteria", unit: "", ref: "Nil" },
+            { key: "u_sperm", name: "Spermatozoa", unit: "", ref: "Nil" },
+            { key: "u_yeast", name: "Yeast Cells", unit: "", ref: "Nil" }
+        ]},
+        'URINE_SUGAR': { dept: 'PATHOLOGY', params: [{ key: "u_sug_only", name: "Urine Sugar", unit: "", ref: "Nil" }] },
+        'URINE_ALBUMIN': { dept: 'PATHOLOGY', params: [{ key: "u_alb_only", name: "Urine Albumin", unit: "", ref: "Nil" }] },
+        'UPT': { dept: 'PATHOLOGY', params: [{ key: "upt", name: "Urine Pregnancy Test", unit: "", ref: "Negative" }] },
+        'URINE_HCG': { dept: 'PATHOLOGY', params: [{ key: "u_hcg", name: "Urine for Beta HCG hormone test", unit: "", ref: "Negative" }] },
+        
+        'SEMEN': { dept: 'PATHOLOGY', params: [
+            { header: "PHYSICAL EXAMINATION" },
+            { key: "s_vol", name: "Volume", unit: "mL", ref: "1.5 - 5.0" },
+            { key: "s_color", name: "Color", unit: "", ref: "Greyish White" },
+            { key: "s_app", name: "Appearance", unit: "", ref: "Opalescent" },
+            { key: "s_liq", name: "Liquefaction Time", unit: "Mins", ref: "Within 30 Mins" },
+            { key: "s_ph", name: "Reaction (pH)", unit: "", ref: "7.2 - 8.0" },
+            { header: "MICROSCOPIC EXAMINATION" },
+            { key: "s_count", name: "Sperm Count", unit: "Million/mL", ref: "15 - 150" },
+            { key: "s_act_mot", name: "Active Progressive Motility", unit: "%", ref: ">= 32%" },
+            { key: "s_sl_mot", name: "Sluggish Motile", unit: "%", ref: "10 - 20%" },
+            { key: "s_immot", name: "Immotile Sperm", unit: "%", ref: "< 40%" },
+            { key: "s_morph", name: "Normal Morphology", unit: "%", ref: ">= 4%" },
+            { key: "s_pus", name: "Pus Cells", unit: "/HPF", ref: "0 - 5" },
+            { key: "s_rbc", name: "RBCs", unit: "/HPF", ref: "Nil" },
+            { key: "s_epi", name: "Epithelial Cells", unit: "/HPF", ref: "Occasional" }
+        ]},
+
+        'HBA1C': { dept: 'OUT-LAB', params: [{ key: "hba1c", name: "Glycated Hemoglobin (HbA1c)", unit: "%", ref: "< 5.7" }, { key: "eag", name: "Estimated Average Glucose (eAG)", unit: "mg/dL", ref: "90 - 120" }] },
+        'THYROID': { dept: 'OUT-LAB', params: [{ key: "t3", name: "T3", unit: "ng/dL", ref: "80 - 200" }, { key: "t4", name: "T4", unit: "µg/dL", ref: "5.1 - 14.1" }, { key: "tsh", name: "TSH", unit: "µIU/mL", ref: "0.3 - 5.5" }] },
+        'LIPID': { dept: 'OUT-LAB', params: [{ key: "chol", name: "Total Cholesterol", unit: "mg/dL", ref: "< 200" }, { key: "trig", name: "Triglycerides", unit: "mg/dL", ref: "< 150" }, { key: "hdl", name: "HDL", unit: "mg/dL", ref: "40 - 60" }, { key: "ldl", name: "LDL", unit: "mg/dL", ref: "< 100" }] }
+    };
+
+    function formatDateTimeDDMMYYYY(dateObj) {
+        if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return '--';
+        const dd = String(dateObj.getDate()).padStart(2, '0');
+        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const yyyy = dateObj.getFullYear();
+        const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `${dd}/${mm}/${yyyy}, ${timeStr}`;
+    }
+
+    function parseRegisteredDate(dateStr) {
+        if (!dateStr) return null;
+        const match = String(dateStr).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}),\s*(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+        if (!match) return null;
+
+        const day = parseInt(match[1], 10);
+        const month = parseInt(match[2], 10) - 1;
+        const year = parseInt(match[3], 10);
+        let hours = parseInt(match[4], 10);
+        const minutes = parseInt(match[5], 10);
+        const ampm = (match[6] || '').toUpperCase();
+
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+
+        return new Date(year, month, day, hours, minutes, 0, 0);
+    }
+
+    function addMinutesToRegDate(regDateStr, minutesToAdd) {
+        const parsed = parseRegisteredDate(regDateStr);
+        if (!parsed) return regDateStr || '--';
+        const updated = new Date(parsed.getTime() + minutesToAdd * 60000);
+        return formatDateTimeDDMMYYYY(updated);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        let printId = localStorage.getItem('swarnaCurrentPrintId');
+        let patient = null;
+
+        if (printId) {
+            let patientsList = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+            patient = patientsList.find(p => p.patientId === printId);
+        }
+
+        if (!patient) {
+            patient = JSON.parse(localStorage.getItem('currentPatient'));
+        }
+
+        if(!patient) {
+            alert('No patient found for printing!');
+            return;
+        }
+
+        const regDisplay = patient.date || '--';
+        const collectedDisplay = addMinutesToRegDate(patient.date, 2);
+        const receivedDisplay = addMinutesToRegDate(patient.date, 5);
+        const reportedDisplay = patient.reportedAt || formatDateTimeDDMMYYYY(new Date());
+
+        const container = document.getElementById('reportPagesContainer');
+        container.innerHTML = '';
+
+        if(!patient.tests || patient.tests.length === 0) {
+            container.innerHTML = `<div class="text-center text-muted py-4">No tests assigned.</div>`;
+            return;
+        }
+
+        let deptGroups = {};
+
+        patient.tests.forEach(test => {
+            let code = test.code;
+            let testName = test.name || test.testName || '';
+
+            if (!code || !testTemplatesMap[code]) {
+                if (testName.toUpperCase().includes('CBC')) code = 'CBC';
+                else if (testName.toUpperCase().includes('SUGAR') || testName.toUpperCase().includes('RBS')) code = 'RBS';
+                else if (testName.toUpperCase().includes('URINE')) code = 'URINE_ROUTINE';
+                else if (testName.toUpperCase().includes('THYROID')) code = 'THYROID';
+                else if (testName.toUpperCase().includes('LIPID')) code = 'LIPID';
+                else if (testName.toUpperCase().includes('WIDAL')) code = 'WIDAL';
+                else if (testName.toUpperCase().includes('DENGU')) code = 'DENGU';
+                else if (testName.toUpperCase().includes('LFT')) code = 'LFT';
+                else code = 'CBC';
+            }
+
+            let tConfig = testTemplatesMap[code] || { dept: 'GENERAL TESTS', params: [{ key: "gen", name: testName || 'Test', unit: "", ref: "Normal" }] };
+            let deptName = tConfig.dept;
+
+            if(!deptGroups[deptName]) {
+                deptGroups[deptName] = [];
+            }
+            deptGroups[deptName].push({ testCode: code, testName: testName || code, params: tConfig.params });
+        });
+
+        let orderedDeptKeys = Object.keys(deptGroups).sort((a, b) => {
+            let idxA = deptOrderList.indexOf(a);
+            let idxB = deptOrderList.indexOf(b);
+            if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+            if (idxA === -1) return 1;
+            if (idxB === -1) return -1;
+            return idxA - idxB;
+        });
+
+        let testItemsList = [];
+
+        let tableHeaderHtml = `
+            <table class="main-table-header">
+                <tr>
+                    <td class="col-param">TEST PARAMETER</td>
+                    <td class="col-value">OBSERVED VALUE</td>
+                    <td class="col-unit">UNIT</td>
+                    <td class="col-ref">BIOLOGICAL REF. INTERVAL</td>
+                </tr>
+            </table>
+        `;
+
+        orderedDeptKeys.forEach(dept => {
+            let deptHeaderHtml = `<div class="dept-title">DEPARTMENT OF ${dept}</div>` + tableHeaderHtml;
+            
+            deptGroups[dept].forEach(item => {
+                let rowsHtml = '';
+                item.params.forEach(p => {
+                    if(p.header) {
+                        rowsHtml += `<tr><td colspan="4" style="font-weight: bold; font-size: 0.74rem; color: #334155; padding-top: 3px; text-transform: uppercase;">${p.header}</td></tr>`;
+                        return;
+                    }
+
+                    let val = '-';
+                    let flag = '';
+
+                    if(patient.results && patient.results[item.testCode]) {
+                        let resGroup = patient.results[item.testCode];
+                        if(resGroup[p.name]) {
+                            val = resGroup[p.name].val || '-';
+                            flag = resGroup[p.name].flag || '';
+                        } else if(resGroup[p.key]) {
+                            val = resGroup[p.key].val || '-';
+                            flag = resGroup[p.key].flag || '';
+                        }
+                    }
+
+                    if(flag) val += ` <span class="badge bg-danger">${flag}</span>`;
+
+                    rowsHtml += `
+                        <tr>
+                            <td class="col-param" style="font-weight: 500;">${p.name}</td>
+                            <td class="col-value">${val}</td>
+                            <td class="col-unit">${p.unit || ''}</td>
+                            <td class="col-ref">${p.ref}</td>
+                        </tr>
+                    `;
+                });
+
+                let testBlockHtml = `
+                    <div class="test-block">
+                        <div class="sub-test-heading">${item.testName}</div>
+                        <table class="report-table">
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                testItemsList.push({ 
+                    html: testBlockHtml, 
+                    deptName: dept, 
+                    deptHeader: deptHeaderHtml 
+                });
+            });
+        });
+
+        function createPageHtml(contentHtml, isLastPage = false) {
+            let endSection = isLastPage ? `<div class="report-end-section">*** END OF REPORT ***</div>` : `<div style="border-top: 1px dashed #64748b; margin: 3px 0;"></div>`;
+            return `
+                <div class="report-page">
+                    <div class="letterhead-bg"></div>
+
+                    <div class="report-content-wrapper">
+                        <div>
+                            <!-- Patient Header Box -->
+                            <div class="patient-box-wrapper">
+                                <div class="patient-header-grid">
+                                    <table>
+                                        <tr>
+                                            <td style="width: 55%;">
+                                                <div style="font-weight: 800; font-size: 1.02rem; text-transform: uppercase;">${patient.name || '--'}</div>
+                                                <div><span style="display:inline-block; width: 75px;">Age / Sex</span>: ${patient.age || '25'} Yrs / ${patient.gender || 'Male'}</div>
+                                                <div><span style="display:inline-block; width: 75px;">Referred by</span>: ${patient.doctor || 'Self'}</div>
+                                                <div><span style="display:inline-block; width: 75px;">Reg. no.</span>: ${patient.patientId || 'SD-000'}</div>
+                                            </td>
+                                            <td style="width: 45%; text-align: right;">
+                                                <div><span style="display:inline-block; width: 90px; text-align: left;">Registered on</span>: ${regDisplay}</div>
+                                                <div><span style="display:inline-block; width: 90px; text-align: left;">Collected on</span>: ${collectedDisplay}</div>
+                                                <div><span style="display:inline-block; width: 90px; text-align: left;">Received on</span>: ${receivedDisplay}</div>
+                                                <div><span style="display:inline-block; width: 90px; text-align: left;">Reported on</span>: ${reportedDisplay}</div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Content Area -->
+                            <div>
+                                ${contentHtml}
+                                ${endSection}
+                            </div>
+                        </div>
+
+                        <!-- Footer with Lab In-charge -->
+                        <div class="report-footer">
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=${patient.patientId || 'SD'}" style="width: 34px; height: 34px;" alt="QR"/>
+                                <div>
+                                    <div style="font-size: 0.66rem; font-weight: bold;">SWARNA LIS SECURE CERTIFICATE</div>
+                                    <div style="font-size: 0.54rem; color: #555;">Scan to verify. Certified Digital Record</div>
+                                </div>
+                            </div>
+                            <div class="text-center" style="padding-right: 15px;">
+                                <div style="font-weight: 700; font-size: 0.76rem;">Lab In-charge</div>
+                                <div style="font-size: 0.62rem; color: #447;">Medical Lab Technologist</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        let pages = [];
+        let currentPageContent = '';
+        let estimatedHeight = 0;
+        let lastRenderedDept = '';
+
+        testItemsList.forEach((item) => {
+            let tempDiv = document.createElement('div');
+            tempDiv.innerHTML = item.html;
+            let rowCount = tempDiv.querySelectorAll('tr').length;
+            let itemHeight = rowCount * 15 + 20; 
+            
+            let deptHeaderHeight = (lastRenderedDept !== item.deptName) ? 30 : 0;
+            let totalNeeded = itemHeight + deptHeaderHeight;
+
+            if (estimatedHeight + totalNeeded > 520 && currentPageContent !== '') {
+                pages.push(currentPageContent);
+                currentPageContent = item.deptHeader + item.html;
+                estimatedHeight = totalNeeded + 30;
+                lastRenderedDept = item.deptName;
+            } else {
+                if (lastRenderedDept !== item.deptName) {
+                    currentPageContent += item.deptHeader;
+                    estimatedHeight += deptHeaderHeight;
+                    lastRenderedDept = item.deptName;
+                }
+                currentPageContent += item.html;
+                estimatedHeight += itemHeight;
+            }
+        });
+
+        if (currentPageContent !== '') {
+            pages.push(currentPageContent);
+        }
+
+        let finalHtml = '';
+        pages.forEach((pageContent, idx) => {
+            let isLast = (idx === pages.length - 1);
+            finalHtml += createPageHtml(pageContent, isLast);
+        });
+
+        container.innerHTML = finalHtml;
+    });
+
+    function navigatePatient(direction) {
+        let allPatients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let currentPatient = JSON.parse(localStorage.getItem('currentPatient'));
+        
+        if(allPatients.length === 0 || !currentPatient) {
+            alert('పేషెంట్స్ రికార్డ్స్ అందుబాటులో లేవు!');
+            return;
+        }
+
+        let currentIndex = allPatients.findIndex(p => p.patientId === currentPatient.patientId);
+        
+        if(currentIndex === -1) {
+            localStorage.setItem('currentPatient', JSON.stringify(allPatients[0]));
+            localStorage.setItem('swarnaCurrentPrintId', allPatients[0].patientId);
+        } else {
+            let newIndex = currentIndex + direction;
+            if(newIndex >= 0 && newIndex < allPatients.length) {
+                localStorage.setItem('currentPatient', JSON.stringify(allPatients[newIndex]));
+                localStorage.setItem('swarnaCurrentPrintId', allPatients[newIndex].patientId);
+            } else {
+                alert(direction > 0 ? 'ఇది చివరి పేషెంట్!' : 'ఇది మొదటి పేషెంట్!');
+                return;
+            }
+        }
+        location.reload();
+    }
+
+    function sendWhatsApp() {
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if(!patient) { alert('పేషెంట్‌ని సెలెక్ట్ చేయండి!'); return; }
+        
+        let phone = patient.phone || '9603763369';
+        let cleanPhone = phone.replace(/\D/g, '');
+        if(cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+
+        let message = `నమస్కారం ${patient.name || 'Patient'} గారు,\n\n` +
+                    `🏥 *స్వర్ణ డయాగ్నోస్టిక్స్ (Swarna Diagnostics, Manuguru)* లో మీ మెడికల్ ల్యాబ్ రిపోర్ట్ సిద్ధమైంది.\n\n` +
+                    `- పేషెంట్ ID: *${patient.patientId || 'SD-000'}*\n` +
+                    `- తేదీ: ${patient.date || new Date().toLocaleString()}\n` +
+                    `- రిఫర్ చేసిన డాక్టర్: ${patient.doctor || 'Self'}\n\n` +
+                    `📲 మీ రిపోర్ట్ ఆన్‌లైన్ డౌన్‌లోడ్ లింక్:\n` +
+                    `https://swarnadiagnostics.web.app/r/${patient.patientId || 'SD'}\n\n` +
+                    `📍 ల్యాబ్ చిరునామా: శ్రావ్య నర్సింగ్ హోమ్ ఎదురుగా, మణుగూరు.\n` +
+                    `📞 ఫోన్: 9603763369`;
+
+        window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`, '_blank');
+    }
+</script>
+</body>
+</html>

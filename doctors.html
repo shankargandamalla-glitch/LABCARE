@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Manage Doctors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; }
+        .app-container { display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 260px; background: #ffffff; border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; }
+        .sidebar-brand { padding: 20px; font-weight: 800; font-size: 1.1rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { list-style: none; padding: 15px 10px; margin: 0; overflow-y: auto; flex-grow: 1; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 12px 15px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.88rem; border-radius: 8px; margin-bottom: 5px; transition: all 0.2s; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+        .main-content { flex-grow: 1; overflow-y: auto; padding: 25px; background: #f8fafc; }
+        .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-brand"><i class="fa-solid fa-flask-vial text-primary"></i> SWARNA LIS</div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html"><i class="fa-solid fa-file-waveform"></i> Report Queue</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html" class="active"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents Inventory</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h4 class="fw-bold text-dark m-0"><i class="fa-solid fa-user-doctor text-primary me-2"></i> Referring Doctors Directory & Commission</h4>
+                <small class="text-muted">Manage consultant physicians and referral percentages.</small>
+            </div>
+            <button class="btn btn-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                <i class="fa-solid fa-user-plus me-1"></i> Add Doctor
+            </button>
+        </div>
+
+        <div class="card-box">
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" style="font-size: 0.88rem;">
+                    <thead class="table-light">
+                        <tr><th>Doctor Name</th><th>Qualification</th><th>Mobile Number</th><th>Commission %</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody id="doctorsTableBody">
+                        <!-- Dynamic rendered list -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Doctor Modal -->
+<div class="modal fade" id="addDoctorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold fs-6">Add New Referring Doctor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Doctor Full Name *</label>
+                    <input type="text" id="docNameInput" class="form-control form-control-sm" placeholder="e.g. DR. RAMESH, MD">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Qualification</label>
+                    <input type="text" id="docQualInput" class="form-control form-control-sm" placeholder="e.g. MBBS, MD">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Mobile Number</label>
+                    <input type="text" id="docMobileInput" class="form-control form-control-sm" placeholder="10-digit mobile">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Commission (%)</label>
+                    <input type="number" id="docCommInput" class="form-control form-control-sm" value="30">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="saveNewDoctor()">Save Doctor</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        loadDoctors();
+    });
+
+    function getStoredDoctors() {
+        return JSON.parse(localStorage.getItem('swarnaDoctorsList')) || [
+            { name: "DR. M JAYASREE", qual: "MBBS, DA, DGO", mobile: "9603763369", comm: 30 },
+            { name: "DR SRAVYA AYYAMPUDI", qual: "MBBS", mobile: "9876543210", comm: 30 },
+            { name: "SELF", qual: "Direct Walk-in", mobile: "-", comm: 0 }
+        ];
+    }
+
+    function loadDoctors() {
+        let docs = getStoredDoctors();
+        let tbody = document.getElementById('doctorsTableBody');
+        tbody.innerHTML = '';
+        docs.forEach((d, idx) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold text-dark">${d.name}</td>
+                    <td>${d.qual}</td>
+                    <td>${d.mobile}</td>
+                    <td><span class="badge bg-success">${d.comm}%</span></td>
+                    <td class="text-end"><button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteDoc(${idx})">Delete</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function saveNewDoctor() {
+        let name = document.getElementById('docNameInput').value.trim();
+        if(!name) { alert('Dayachesi doctor peru enter cheyandi!'); return; }
+        let docs = getStoredDoctors();
+        docs.push({
+            name: name.toUpperCase(),
+            qual: document.getElementById('docQualInput').value || 'MBBS',
+            mobile: document.getElementById('docMobileInput').value || 'N/A',
+            comm: parseFloat(document.getElementById('docCommInput').value) || 30
+        });
+        localStorage.setItem('swarnaDoctorsList', JSON.stringify(docs));
+        alert('Doctor vijayavantanga add cheyabadaru!');
+        location.reload();
+    }
+
+    function deleteDoc(idx) {
+        let docs = getStoredDoctors();
+        docs.splice(idx, 1);
+        localStorage.setItem('swarnaDoctorsList', JSON.stringify(docs));
+        loadDoctors();
+    }
+</script>
+</body>
+</html>

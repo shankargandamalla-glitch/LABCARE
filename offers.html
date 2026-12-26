@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - WhatsApp Offers & Patient Outreach</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; overflow: hidden; }
+        .app-container { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+        .sidebar { width: 260px; min-width: 260px; background: #ffffff; border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; flex-shrink: 0; height: 100vh; overflow-y: auto; }
+        .sidebar-brand { padding: 20px; font-weight: 800; font-size: 1.1rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { list-style: none; padding: 15px 10px; margin: 0; overflow-y: auto; flex-grow: 1; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 12px 15px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.88rem; border-radius: 8px; margin-bottom: 5px; transition: all 0.2s; white-space: nowrap; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+
+        .main-content { flex-grow: 1; height: 100vh; overflow-y: auto; padding: 20px; background: #f8fafc; box-sizing: border-box; }
+        .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .table-clean th { font-size: 0.76rem; font-weight: 700; color: #334155; background: #e2e8f0; padding: 10px; border: none; text-transform: uppercase; position: sticky; top: 0; z-index: 10; }
+        .table-clean td { font-size: 0.84rem; vertical-align: middle; padding: 9px 10px; border: none; border-bottom: 1px solid #f1f5f9; }
+        .table-wrap { max-height: 360px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-brand"><i class="fa-solid fa-flask-vial text-primary"></i> SWARNA LIS</div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html"><i class="fa-solid fa-file-waveform"></i> Report Queue</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
+            <li><a href="backup.html"><i class="fa-solid fa-database"></i> Backup & Restore</a></li>
+            <li><a href="doctor_summary.html"><i class="fa-solid fa-user-doctor"></i> Doctor Commission</a></li>
+            <li><a href="all_tests.html"><i class="fa-solid fa-folder-open"></i> All Tests Records</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents & Test Costs</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-boxes-stacked"></i> Packages</a></li>
+            <li><a href="offers.html" class="active"><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp Offers</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2">
+            <div>
+                <h4 class="fw-bold text-dark m-0"><i class="fa-brands fa-whatsapp text-success me-2"></i> Patient WhatsApp Offers & Aarogyam Packages</h4>
+                <small class="text-muted">Unique saved mobile numbers from In-Lab & Out-Lab records with personalized offer messages.</small>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <span class="badge bg-primary fs-6 fw-semibold" id="uniqueCountBadge">Unique Numbers: 0</span>
+                <span class="badge bg-success fs-6 fw-semibold" id="sentCountBadge">Sent: 0</span>
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" onclick="exportUniqueCsv()"><i class="fa-solid fa-file-csv me-1"></i> Export CSV</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="clearSentMarks()"><i class="fa-solid fa-rotate-left me-1"></i> Reset Sent Marks</button>
+            </div>
+        </div>
+
+        <!-- Offer Message Editor -->
+        <div class="card-box">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <label for="offerMessageTemplate" class="form-label fw-bold text-dark m-0">
+                    Offer Message Template <span class="text-muted small fw-normal">(Use <code>{name}</code> for patient name)</span>
+                </label>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold" onclick="applyPresetTemplate('aarogyam_te')">Aarogyam 50% Offer (తెలుగు)</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold" onclick="applyPresetTemplate('aarogyam_en')">Aarogyam 50% Offer (English)</button>
+                </div>
+            </div>
+            <textarea id="offerMessageTemplate" rows="9" class="form-control form-control-sm" oninput="saveTemplateToStorage()"></textarea>
+            <div class="form-text text-muted mt-1">
+                Tip: WhatsApp ఓపెన్ అయినప్పుడు మీరు ఈ Aarogyam ఆఫర్ పాంప్లెట్ ఫోటోను కూడా అటాచ్ చేసి పంపవచ్చు. రోజుకు 25–30 నంబర్ల బ్యాచ్‌లుగా పంపడం సురక్షితం.
+            </div>
+        </div>
+
+        <!-- Filter & Patient List -->
+        <div class="card-box">
+            <div class="row g-2 mb-3 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" id="offerSearchInput" class="form-control form-control-sm" placeholder="Search by patient name or mobile number..." oninput="renderOfferRecipients()">
+                </div>
+                <div class="col-md-3">
+                    <select id="sentStatusFilter" class="form-select form-select-sm" onchange="renderOfferRecipients()">
+                        <option value="all">All Unique Numbers</option>
+                        <option value="pending">Not Sent Yet</option>
+                        <option value="sent">Already Sent</option>
+                    </select>
+                </div>
+                <div class="col-md-4 text-md-end small text-muted">
+                    Showing <strong id="visibleCountLabel">0</strong> recipients
+                </div>
+            </div>
+
+            <div class="table-responsive table-wrap">
+                <table class="table table-clean align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Patient Name</th>
+                            <th>Mobile (10-Digit)</th>
+                            <th>Last Visit</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="offerRecipientsBody">
+                        <tr><td colspan="6" class="text-center text-muted py-3">No valid mobile numbers found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const TEMPLATE_STORAGE_KEY = 'swarnaWhatsAppOfferTemplate_v2';
+    const SENT_STORAGE_KEY = 'swarnaWhatsAppOfferSentMap';
+
+    const PRESETS = {
+        aarogyam_te:
+`నమస్కారం {name} గారు,
+
+🏥 *స్వర్ణ డయాగ్నోస్టిక్స్ (Swarna Diagnostics, Manuguru)* & *Thyrocare Aarogyam* తరపున ప్రత్యేక ఆరోగ్య ప్యాకేజీలపై *50% వరకు తగ్గింపు ఆఫర్!*
+
+1️⃣ *Aarogyam C Pro With UTSH (72 Parameters)*
+   అసలు ధర: ~₹2,799~ ➡️ ఆఫర్ ధర: *₹1,399/- మాత్రమే!*
+   (Thyroid, Lipid, Liver, Kidney, Iron, Electrolytes, Diabetes, CBC, Vitamins, Testosterone, hsCRP)
+
+2️⃣ *Aarogyam D Pro With UTSH (86 Parameters)*
+   అసలు ధర: ~₹4,499~ ➡️ ఆఫర్ ధర: *₹2,249/- మాత్రమే!*
+   (C Pro లోని 72 టెస్టులు + Cardiac Risk Markers, Homocysteine, Pancreas, Ferritin, Folate & మరిన్ని)
+
+3️⃣ *Aarogyam XL Plus With UTSH (163 Parameters)*
+   అసలు ధర: ~₹10,174~ ➡️ ఆఫర్ ధర: *₹4,999/- మాత్రమే!*
+   (D Pro లోని 86 టెస్టులు + Troponin I Heart Attack Risk, Insulin, Complete Vitamins, Arthritis, Complete Urine Analysis, FBS & మరిన్ని)
+
+⚠️ *గమనిక:* టెస్ట్ కోసం 10–12 గంటల ఫాస్టింగ్ (పరగడుపున) అవసరం. NABL & CAP Accredited ల్యాబ్ రిపోర్ట్స్!
+
+📍 *చిరునామా:* శ్రావ్య నర్సింగ్ హోమ్ ఎదురుగా, పాత పెట్రోల్ బంక్ దగ్గర, బందరుగూడెం, మణుగూరు.
+📞 *బుకింగ్ / వివరాలకు:* 9603763369`,
+
+        aarogyam_en:
+`Hello {name},
+
+🏥 *Swarna Diagnostics, Manuguru* (Powered by *Thyrocare Aarogyam*) brings you *Avail Upto 50% OFF* on Complete Health Checkup Packages!
+
+1️⃣ *Aarogyam C Pro With UTSH (72 Parameters)*
+   MRP: ~₹2,799~ ➡️ Offer Price: *₹1,399/-*
+   (Thyroid, Lipid, Liver, Kidney, Iron, Electrolytes, Diabetes, CBC, Vitamins, Testosterone, hsCRP)
+
+2️⃣ *Aarogyam D Pro With UTSH (86 Parameters)*
+   MRP: ~₹4,499~ ➡️ Offer Price: *₹2,249/-*
+   (All 72 tests of C Pro + Cardiac Risk Markers, Homocysteine, Pancreas, Ferritin, Folate & more)
+
+3️⃣ *Aarogyam XL Plus With UTSH (163 Parameters)*
+   MRP: ~₹10,174~ ➡️ Offer Price: *₹4,999/-*
+   (All 86 tests of D Pro + Troponin I Heart Attack Risk, Insulin, Complete Vitamins, Arthritis, Complete Urine Analysis, FBS & more)
+
+⚠️ *Note:* 10–12 hrs fasting is essential. NABL & CAP Accredited Lab Reports.
+
+📍 *Address:* Opp. Sravya Nursing Home, Near Old Petrol Bunk, Bandarugudem, Manuguru.
+📞 *Call / WhatsApp:* 9603763369`
+    };
+
+    let uniqueRecipients = [];
+
+    document.addEventListener("DOMContentLoaded", function() {
+        let savedTemplate = localStorage.getItem(TEMPLATE_STORAGE_KEY);
+        document.getElementById('offerMessageTemplate').value = savedTemplate ? savedTemplate : PRESETS.aarogyam_te;
+
+        loadUniqueRecipients();
+        renderOfferRecipients();
+    });
+
+    function applyPresetTemplate(type) {
+        if (PRESETS[type]) {
+            document.getElementById('offerMessageTemplate').value = PRESETS[type];
+            saveTemplateToStorage();
+        }
+    }
+
+    function saveTemplateToStorage() {
+        const val = document.getElementById('offerMessageTemplate').value;
+        localStorage.setItem(TEMPLATE_STORAGE_KEY, val);
+    }
+
+    function normalizeTenDigitPhone(rawPhone) {
+        let digits = String(rawPhone || '').replace(/\D/g, '');
+        if (digits.length > 10 && digits.startsWith('91')) {
+            digits = digits.slice(-10);
+        }
+        return digits.length === 10 ? digits : '';
+    }
+
+    function loadUniqueRecipients() {
+        const patients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        const outlab = JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || [];
+        const mapByPhone = new Map();
+
+        [...patients.slice().reverse(), ...outlab.slice().reverse()].forEach(rec => {
+            const cleanPhone = normalizeTenDigitPhone(rec.phone || rec.mobile);
+            if (!cleanPhone) return;
+
+            const cleanName = String(rec.name || rec.patientName || 'Patient').trim().toUpperCase();
+            const visitDate = rec.date || 'N/A';
+
+            if (!mapByPhone.has(cleanPhone)) {
+                mapByPhone.set(cleanPhone, {
+                    phone: cleanPhone,
+                    name: cleanName,
+                    lastDate: visitDate
+                });
+            }
+        });
+
+        uniqueRecipients = Array.from(mapByPhone.values());
+    }
+
+    function getSentMap() {
+        return JSON.parse(localStorage.getItem(SENT_STORAGE_KEY)) || {};
+    }
+
+    function renderOfferRecipients() {
+        const query = document.getElementById('offerSearchInput').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('sentStatusFilter').value;
+        const sentMap = getSentMap();
+
+        const sentCount = uniqueRecipients.filter(r => !!sentMap[r.phone]).length;
+        document.getElementById('uniqueCountBadge').innerText = `Unique Numbers: ${uniqueRecipients.length}`;
+        document.getElementById('sentCountBadge').innerText = `Sent: ${sentCount}`;
+
+        const filtered = uniqueRecipients.filter(r => {
+            const isSent = !!sentMap[r.phone];
+            if (statusFilter === 'sent' && !isSent) return false;
+            if (statusFilter === 'pending' && isSent) return false;
+            if (!query) return true;
+            return r.name.toLowerCase().includes(query) || r.phone.includes(query);
+        });
+
+        document.getElementById('visibleCountLabel').innerText = filtered.length;
+
+        const tbody = document.getElementById('offerRecipientsBody');
+        tbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No matching patient numbers found.</td></tr>`;
+            return;
+        }
+
+        filtered.forEach((r, idx) => {
+            const isSent = !!sentMap[r.phone];
+            const statusBadge = isSent
+                ? `<span class="badge bg-success-subtle text-success border border-success">Sent</span>`
+                : `<span class="badge bg-light text-secondary border">Pending</span>`;
+
+            const safeName = r.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td class="fw-bold text-uppercase">${r.name}</td>
+                    <td class="fw-semibold">${r.phone}</td>
+                    <td>${r.lastDate}</td>
+                    <td>${statusBadge}</td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold" onclick="sendOfferToPatient('${r.phone}', '${safeName}')">
+                            <i class="fa-brands fa-whatsapp me-1"></i> ${isSent ? 'Resend' : 'Send Offer'}
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function sendOfferToPatient(phone10, patientName) {
+        const template = document.getElementById('offerMessageTemplate').value || PRESETS.aarogyam_te;
+        const personalizedMsg = template.replace(/\{name\}/gi, patientName || 'Patient');
+
+        const sentMap = getSentMap();
+        sentMap[phone10] = new Date().toISOString();
+        localStorage.setItem(SENT_STORAGE_KEY, JSON.stringify(sentMap));
+        renderOfferRecipients();
+
+        const waUrl = `https://wa.me/91${phone10}?text=${encodeURIComponent(personalizedMsg)}`;
+        window.open(waUrl, '_blank');
+    }
+
+    function clearSentMarks() {
+        if (confirm('Sent మార్కులన్నింటినీ రీసెట్ చేయాలా?')) {
+            localStorage.removeItem(SENT_STORAGE_KEY);
+            renderOfferRecipients();
+        }
+    }
+
+    function exportUniqueCsv() {
+        if (uniqueRecipients.length === 0) {
+            alert('ఎగుమతి చేయడానికి మొబైల్ నంబర్లు లేవు!');
+            return;
+        }
+        const rows = [['Name', 'Mobile', 'Last Visit']];
+        uniqueRecipients.forEach(r => {
+            rows.push([`"${r.name.replace(/"/g, '""')}"`, r.phone, `"${String(r.lastDate).replace(/"/g, '""')}"`]);
+        });
+        const csvContent = rows.map(e => e.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'swarna_unique_patients.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>

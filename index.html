@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - New Patient Entry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; overflow-x: hidden; }
+        
+        .app-container { display: flex; min-height: 100vh; width: 100%; position: relative; }
+        
+        /* Sidebar hidden by default for wide full-screen entry view */
+        .sidebar { 
+            width: 270px; 
+            min-width: 270px; 
+            background: #ffffff; 
+            border-right: 1px solid #cbd5e1; 
+            position: fixed; 
+            top: 0; 
+            left: -270px; 
+            height: 100vh; 
+            overflow-y: auto; 
+            z-index: 1050;
+            transition: left 0.25s ease;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.08);
+        }
+        .sidebar.show-sidebar { left: 0; }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            z-index: 1040;
+        }
+        .sidebar-overlay.show { display: block; }
+
+        .sidebar-brand { padding: 18px 20px; font-weight: 800; font-size: 1.1rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-menu { list-style: none; padding: 15px 10px; margin: 0; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 11px 15px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.88rem; border-radius: 8px; margin-bottom: 4px; transition: all 0.2s; white-space: nowrap; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+
+        .main-content { 
+            margin-left: 0; 
+            width: 100%;
+            flex-grow: 1; 
+            padding: 18px 24px; 
+            background: #f1f5f9; 
+            min-height: 100vh; 
+            box-sizing: border-box; 
+        }
+        
+        .top-header { background: #1e293b; color: #ffffff; padding: 12px 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
+        
+        .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .test-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 11px 14px; cursor: pointer; transition: all 0.15s; background: #fff; height: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .test-card:hover { border-color: #0284c7; background: #f0f9ff; }
+        .test-card.selected { background: #e0f2fe; border-color: #0284c7; }
+        .dept-btn { font-size: 0.84rem; font-weight: 600; padding: 7px 15px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+        .dept-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+        .billing-cart { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-container">
+    <!-- Collapsible Sidebar Navigation -->
+    <div class="sidebar" id="sidebarDrawer">
+        <div class="sidebar-brand">
+            <span><i class="fa-solid fa-flask-vial text-primary me-2"></i>SWARNA LIS</span>
+            <button type="button" class="btn btn-sm btn-light border-0 text-secondary" onclick="toggleSidebar()" title="Close Menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html" class="active"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html"><i class="fa-solid fa-file-waveform"></i> Report Queue</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
+            <li><a href="backup.html"><i class="fa-solid fa-database"></i> Backup & Restore</a></li>
+            <li><a href="doctor_summary.html"><i class="fa-solid fa-user-doctor"></i> Doctor Commission</a></li>
+            <li><a href="all_tests.html"><i class="fa-solid fa-folder-open"></i> All Tests Records</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents Inventory</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-boxes-stacked"></i> Packages</a></li>
+            <li><a href="offers.html"><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp Offers</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Full-Width Content Area -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-info btn-sm fw-bold text-dark" onclick="toggleSidebar()"><i class="fa-solid fa-bars me-1"></i> Menu</button>
+                <a href="dashboard.html" class="btn btn-outline-light btn-sm fw-bold"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</a>
+                <button type="button" onclick="history.back()" class="btn btn-dark btn-sm fw-bold border-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Back</button>
+                <h5 class="m-0 fw-bold ms-2"><i class="fa-solid fa-square-plus me-2 text-info"></i> Swarna Diagnostics - New Patient Entry</h5>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="packages.html" class="btn btn-warning btn-sm fw-bold text-dark text-decoration-none"><i class="fa-solid fa-boxes-packing me-1"></i> Manage Packages</a>
+                <span class="badge bg-primary px-3 py-2 fw-bold" id="headerUHID" style="font-size: 0.9rem;">SD-000</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Left Side: Patient Demographics & Tests (Wider Space) -->
+            <div class="col-lg-9">
+                <!-- Patient Demographics Box -->
+                <div class="card-box">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h6 class="fw-bold text-dark m-0 small text-uppercase text-primary"><i class="fa-solid fa-user me-1"></i> Patient Demographics</h6>
+                        <div class="text-muted small fw-bold">UHID: <span id="displayUHID" class="text-primary">SD-000</span></div>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Patient ID (UHID)</label>
+                            <input type="text" class="form-control form-control-sm bg-light fw-bold text-primary" id="patId" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Date & Time (dd/mm/yyyy)</label>
+                            <input type="text" class="form-control form-control-sm bg-light fw-semibold" id="patDateTime" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Patient Full Name *</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" style="max-width: 65px;" id="patTitle">
+                                    <option value="Mr.">Mr.</option>
+                                    <option value="Mrs.">Mrs.</option>
+                                    <option value="Ms.">Ms.</option>
+                                    <option value="Baby">Baby</option>
+                                </select>
+                                <input type="text" class="form-control text-uppercase fw-bold" id="patName" placeholder="ENTER FULL NAME">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted mb-1">Age *</label>
+                            <input type="number" class="form-control form-control-sm" id="patAge" placeholder="Age">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted mb-1">Gender *</label>
+                            <select class="form-select form-select-sm" id="patGender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">WhatsApp Mobile Number</label>
+                            <input type="text" class="form-control form-control-sm" id="patPhone" placeholder="10-digit mobile">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Referring Doctor</label>
+                            <select class="form-select form-select-sm" id="patDoctor">
+                                <option value="Self">Self</option>
+                                <option value="DR M JAYASREE MBBS, DA, DGO">DR M JAYASREE MBBS, DA, DGO</option>
+                                <option value="Dr. Ramesh">Dr. Ramesh</option>
+                                <option value="Dr. Suresh">Dr. Suresh</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Select Department & Tests Box -->
+                <div class="card-box">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold text-dark m-0 small text-uppercase text-primary"><i class="fa-solid fa-flask me-1"></i> Select Department & Tests</h6>
+                    </div>
+
+                    <!-- Department Tabs & Search Bar -->
+                    <div class="d-flex flex-wrap gap-2 mb-3 align-items-center justify-content-between">
+                        <div class="d-flex flex-wrap gap-1" id="deptButtonsContainer">
+                            <button type="button" class="dept-btn active" onclick="filterDept('Haematology', this)">HAEMATOLOGY</button>
+                            <button type="button" class="dept-btn" onclick="filterDept('Serology', this)">SEROLOGY</button>
+                            <button type="button" class="dept-btn" onclick="filterDept('Biochemistry', this)">BIOCHEMISTRY</button>
+                            <button type="button" class="dept-btn" onclick="filterDept('Pathology', this)">PATHOLOGY</button>
+                            <button type="button" class="dept-btn" onclick="filterDept('Out-Lab', this)">OUT-LAB</button>
+                            <button type="button" class="dept-btn border-danger text-danger fw-bold" onclick="filterDept('Packages', this)"><i class="fa-solid fa-boxes-packing me-1"></i> PACKAGES</button>
+                        </div>
+                        <div style="width: 300px;">
+                            <input type="text" class="form-control form-control-sm fw-bold border-primary shadow-none" id="testSearchBar" placeholder="🔍 Search test name here..." oninput="handleSearchInput()">
+                        </div>
+                    </div>
+
+                    <!-- Test Catalog Grid -->
+                    <div class="row g-2" id="testCatalogContainer" style="max-height: 360px; overflow-y: auto; padding-right: 4px;">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Patient Billing Cart -->
+            <div class="col-lg-3">
+                <div class="billing-cart shadow-sm">
+                    <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom"><i class="fa-solid fa-cart-shopping text-primary me-1"></i> Patient Billing Cart</h6>
+                    
+                    <div class="text-muted small mb-2 fw-bold text-uppercase">Investigation</div>
+                    <ul class="list-group mb-3" id="selectedTestsList" style="max-height: 180px; overflow-y: auto; font-size: 0.84rem;">
+                        <li class="list-group-item text-muted text-center py-3">No tests selected yet.</li>
+                    </ul>
+
+                    <div class="mb-2 d-flex justify-content-between fw-semibold text-secondary small">
+                        <span>Sub Total:</span>
+                        <span id="subTotalText">₹0</span>
+                    </div>
+                    <div class="mb-2 d-flex align-items-center justify-content-between gap-2">
+                        <span class="small fw-semibold text-secondary">% Discount (₹):</span>
+                        <input type="number" class="form-control form-control-sm w-50 text-end fw-bold" id="discountInput" value="0" oninput="calculateBilling()">
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between fw-bold text-dark border-top pt-2" style="font-size: 1rem;">
+                        <span>Net Payable:</span>
+                        <span id="netPayableText" class="text-primary">₹0</span>
+                    </div>
+                    <div class="mb-2 d-flex align-items-center justify-content-between gap-2">
+                        <span class="small fw-semibold text-secondary">Paid Amount (₹):</span>
+                        <input type="number" class="form-control form-control-sm w-50 text-end fw-bold text-success" id="paidInput" value="0" oninput="calculateBilling()">
+                    </div>
+                    <div class="mb-3 d-flex justify-content-between fw-bold text-danger border-bottom pb-2" style="font-size: 0.95rem;">
+                        <span>Balance Due:</span>
+                        <span id="balanceDueText">₹0</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary btn-sm fw-bold py-2 shadow-none" onclick="saveAndRegister()"><i class="fa-solid fa-arrow-right me-1"></i> Save & Enter Results</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-bold py-2 shadow-none" onclick="saveAndNextPatient()"><i class="fa-solid fa-user-plus me-1"></i> Save & Next Patient</button>
+                        <button type="button" class="btn btn-success btn-sm fw-bold py-2 shadow-none" onclick="saveAndWhatsApp()"><i class="fa-brands fa-whatsapp me-1"></i> Save & WhatsApp Alert</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebarDrawer').classList.toggle('show-sidebar');
+        document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+
+    const defaultMasterTests = [
+        { code: 'CBC', name: 'Complete Blood Count (CBC)', dept: 'Haematology', price: 300 },
+        { code: 'HB', name: 'Hemoglobin (Hb%)', dept: 'Haematology', price: 50 },
+        { code: 'ESR', name: 'Erythrocyte Sedimentation Rate (ESR)', dept: 'Haematology', price: 100 },
+        { code: 'AEC', name: 'AEC', dept: 'Haematology', price: 100 },
+        { code: 'BT_CT', name: 'BT & CT', dept: 'Haematology', price: 200 },
+        { code: 'BLOOD_GROUP', name: 'Blood Group & Rh Typing', dept: 'Haematology', price: 50 },
+
+        { code: 'RA_FACTOR', name: 'RA Factor', dept: 'Serology', price: 600 },
+        { code: 'WIDAL', name: 'Widal Test', dept: 'Serology', price: 200 },
+        { code: 'DENGU', name: 'Dengu NS1, IgG / IgM', dept: 'Serology', price: 800 },
+        { code: 'MALARIA', name: 'Malaria Antigen (PV / PF)', dept: 'Serology', price: 200 },
+        { code: 'HBSAG', name: 'HBsAg', dept: 'Serology', price: 250 },
+        { code: 'HIV', name: 'HIV I & II', dept: 'Serology', price: 350 },
+        { code: 'HCV', name: 'HCV', dept: 'Serology', price: 350 },
+        { code: 'VDRL', name: 'VDRL', dept: 'Serology', price: 300 },
+
+        { code: 'RBS', name: 'Random Blood Sugar (RBS)', dept: 'Biochemistry', price: 100 },
+        { code: 'FBS_PPBS', name: 'FBS, PPBS', dept: 'Biochemistry', price: 200 },
+        { code: 'UREA', name: 'Blood Urea', dept: 'Biochemistry', price: 200 },
+        { code: 'CREATININE', name: 'Serum Creatinine', dept: 'Biochemistry', price: 250 },
+        { code: 'URIC_ACID', name: 'Serum Uric Acid', dept: 'Biochemistry', price: 200 },
+        { code: 'LFT_BILI', name: 'Bilirubin - Total / Direct / Indirect', dept: 'Biochemistry', price: 200 },
+        { code: 'CALCIUM', name: 'Calcium', dept: 'Biochemistry', price: 250 },
+        { code: 'CRP', name: 'CRP', dept: 'Biochemistry', price: 500 },
+        { code: 'OGTT', name: 'OGTT', dept: 'Biochemistry', price: 500 },
+
+        { code: 'URINE_ROUTINE', name: 'Routine Urine Exam (R.U.E)', dept: 'Pathology', price: 100 },
+        { code: 'URINE_MICROSCOPY', name: 'Urine Microscopy', dept: 'Pathology', price: 100 },
+        { code: 'UPT', name: 'Urine Pregnancy Test', dept: 'Pathology', price: 100 },
+        { code: 'URINE_HCG', name: 'Urine for Beta HCG', dept: 'Pathology', price: 100 },
+        { code: 'URINE_SUGAR', name: 'Urine Sugar', dept: 'Pathology', price: 50 },
+        { code: 'URINE_ALBUMIN', name: 'Urine Albumin', dept: 'Pathology', price: 50 },
+        { code: 'URINE_BILE', name: 'Urine Bile Salts / Bile Pigments', dept: 'Pathology', price: 100 },
+        { code: 'SEMEN', name: 'Semen Analysis', dept: 'Pathology', price: 250 },
+
+        { code: 'HBA1C', name: 'HbA1c', dept: 'Out-Lab', price: 600 },
+        { code: 'THYROID', name: 'Thyroid Profile', dept: 'Out-Lab', price: 450 },
+        { code: 'CA125', name: 'CA-125', dept: 'Out-Lab', price: 1100 },
+        { code: 'DOUBLE_MARKER', name: 'Double Marker', dept: 'Out-Lab', price: 1800 },
+        { code: 'TRIPLE_MARKER', name: 'Triple Marker', dept: 'Out-Lab', price: 1800 },
+        { code: 'QUADRAPLE_MARKER', name: 'Quadraple Marker', dept: 'Out-Lab', price: 2800 },
+        { code: 'PROLACTIN', name: 'Prolactine', dept: 'Out-Lab', price: 800 },
+        { code: 'TSH', name: 'TSH (Out-Lab)', dept: 'Out-Lab', price: 300 },
+        { code: 'VIT_D3', name: 'Vitamin D3', dept: 'Out-Lab', price: 900 },
+        { code: 'RENAL_PROFILE', name: 'Renal Profile', dept: 'Out-Lab', price: 800 },
+        { code: 'BETA_HCG', name: 'Serum Beta HCG', dept: 'Out-Lab', price: 900 },
+        { code: 'URINE_CULTURE', name: 'Urine Culture & Sensitivity', dept: 'Out-Lab', price: 800 },
+        { code: 'LIPID', name: 'Lipid Profile', dept: 'Out-Lab', price: 600 },
+        { code: 'IRON_PROFILE', name: 'Iron Profile', dept: 'Out-Lab', price: 1000 },
+        { code: 'VIT_B12', name: 'Vitamin B12', dept: 'Out-Lab', price: 1000 },
+        { code: 'LIVER_FUNCTION', name: 'Liver Function Test (LFT)', dept: 'Out-Lab', price: 600 },
+        { code: 'AMH', name: 'AMH Profile', dept: 'Out-Lab', price: 3300 }
+    ];
+
+    let masterTests = [];
+    let selectedTests = [];
+    let currentDeptFilter = 'Haematology';
+
+    function loadReferringDoctors() {
+        const selectEl = document.getElementById('patDoctor');
+        if (!selectEl) return;
+
+        const existingValues = Array.from(selectEl.options).map(opt => opt.value.trim().toUpperCase());
+        const savedDoctors = JSON.parse(localStorage.getItem('swarnaDoctorsList')) || [];
+
+        savedDoctors.forEach(item => {
+            let docName = '';
+            if (typeof item === 'string') {
+                docName = item.trim();
+            } else if (item && typeof item === 'object') {
+                docName = String(item.name || item.doctorName || item.doctor || '').trim();
+            }
+
+            if (!docName) return;
+            const normalized = docName.toUpperCase();
+            if (!existingValues.includes(normalized)) {
+                existingValues.push(normalized);
+                const option = document.createElement('option');
+                option.value = docName;
+                option.textContent = docName;
+                selectEl.appendChild(option);
+            }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadReferringDoctors();
+
+        let customPkgs = JSON.parse(localStorage.getItem('labPackages')) || [];
+        
+        let packageTestsList = customPkgs.map(p => ({
+            code: 'PKG_' + p.id,
+            name: p.name.toUpperCase(),
+            dept: 'Packages',
+            price: p.cost,
+            isPackage: true,
+            tests: p.tests || []
+        }));
+
+        masterTests = [...defaultMasterTests, ...packageTestsList];
+
+        generateUniqueUHID();
+
+        let now = new Date();
+        let day = String(now.getDate()).padStart(2, '0');
+        let month = String(now.getMonth() + 1).padStart(2, '0');
+        let year = now.getFullYear();
+        let timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('patDateTime').value = `${day}/${month}/${year}, ${timeStr}`;
+
+        filterDept('Haematology', document.querySelector('.dept-btn'));
+
+        setTimeout(() => {
+            document.getElementById('testSearchBar').focus();
+        }, 100);
+    });
+
+    function generateUniqueUHID() {
+        let patients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let now = new Date();
+        let yy = String(now.getFullYear()).slice(-2);
+        let mm = String(now.getMonth() + 1).padStart(2, '0');
+        let dd = String(now.getDate()).padStart(2, '0');
+        
+        let todayDateStr = `${yy}${mm}${dd}`;
+        let todayPatients = patients.filter(p => p.patientId && p.patientId.includes(`SD-${todayDateStr}-`));
+        let serialNum = String(todayPatients.length + 1).padStart(3, '0');
+        
+        let generatedUHID = `SD-${todayDateStr}-${serialNum}`;
+        document.getElementById('patId').value = generatedUHID;
+        document.getElementById('displayUHID').innerText = generatedUHID;
+        document.getElementById('headerUHID').innerText = generatedUHID;
+    }
+
+    function renderTestCatalog(tests) {
+        let container = document.getElementById('testCatalogContainer');
+        container.innerHTML = '';
+        
+        if(!tests || tests.length === 0) {
+            container.innerHTML = `<div class="text-center text-muted py-3 small">No tests found.</div>`;
+            return;
+        }
+
+        tests.forEach(t => {
+            let isSelected = selectedTests.some(st => st.code === t.code);
+            container.innerHTML += `
+                <div class="col-md-4">
+                    <div class="test-card ${isSelected ? 'selected border-primary shadow-sm' : ''}" onclick='toggleTest(${JSON.stringify(t)})'>
+                        <span class="fw-semibold text-dark text-truncate pe-2" style="font-size: 0.85rem;" title="${t.name}">${t.name}</span>
+                        <span class="fw-bold text-primary" style="font-size: 0.88rem;">₹${t.price}</span>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function filterDept(dept, btnElement) {
+        currentDeptFilter = dept;
+        let buttons = document.querySelectorAll('.dept-btn');
+        buttons.forEach(b => b.classList.remove('active'));
+        if(btnElement) btnElement.classList.add('active');
+
+        document.getElementById('testSearchBar').value = '';
+        applySearchAndDept();
+    }
+
+    function handleSearchInput() {
+        applySearchAndDept();
+    }
+
+    function applySearchAndDept() {
+        let query = document.getElementById('testSearchBar').value.toLowerCase();
+        
+        let filtered = masterTests.filter(t => {
+            let matchesDept = currentDeptFilter === 'ALL' || t.dept.toUpperCase() === currentDeptFilter.toUpperCase();
+            let matchesQuery = t.name.toLowerCase().includes(query);
+            return matchesDept && matchesQuery;
+        });
+
+        renderTestCatalog(filtered);
+    }
+
+    function toggleTest(test) {
+        let idx = selectedTests.findIndex(t => t.code === test.code);
+        if(idx !== -1) {
+            selectedTests.splice(idx, 1);
+        } else {
+            selectedTests.push(test);
+        }
+        applySearchAndDept();
+        updateSelectedCart();
+    }
+
+    function updateSelectedCart() {
+        let list = document.getElementById('selectedTestsList');
+        list.innerHTML = '';
+        let subTotal = 0;
+
+        if(selectedTests.length === 0) {
+            list.innerHTML = `<li class="list-group-item text-muted text-center py-3">No tests selected yet.</li>`;
+            document.getElementById('subTotalText').innerText = '₹0';
+            document.getElementById('netPayableText').innerText = '₹0';
+            document.getElementById('discountInput').value = 0;
+            document.getElementById('paidInput').value = 0;
+            document.getElementById('balanceDueText').innerText = '₹0';
+            return;
+        }
+
+        selectedTests.forEach(t => {
+            subTotal += t.price;
+            list.innerHTML += `
+                <li class="list-group-item d-flex justify-content-between align-items-center py-1 px-2 border-0 border-bottom">
+                    <span class="text-truncate pe-2" style="max-width: 170px;" title="${t.name}">${t.name}</span>
+                    <span class="fw-bold text-primary">₹${t.price}</span>
+                </li>
+            `;
+        });
+
+        document.getElementById('subTotalText').innerText = '₹' + subTotal;
+        document.getElementById('discountInput').value = 0;
+        document.getElementById('paidInput').value = subTotal;
+        calculateBilling();
+    }
+
+    function calculateBilling() {
+        let subTotal = selectedTests.reduce((sum, t) => sum + t.price, 0);
+        let discount = parseFloat(document.getElementById('discountInput').value) || 0;
+        let net = subTotal - discount;
+        if(net < 0) net = 0;
+
+        let paid = parseFloat(document.getElementById('paidInput').value) || 0;
+        let balance = net - paid;
+        if(balance < 0) balance = 0;
+
+        document.getElementById('netPayableText').innerText = '₹' + net;
+        document.getElementById('balanceDueText').innerText = '₹' + balance;
+    }
+
+    function savePatientRegistration(actionType) {
+        let name = document.getElementById('patName').value.trim();
+        if(!name) {
+            alert('దయచేసి పేషెంట్ పూర్తి పేరు నమోదు చేయండి!');
+            document.getElementById('patName').focus();
+            return;
+        }
+        if(selectedTests.length === 0) {
+            alert('దయచేసి కనీసం ఒక టెస్ట్ లేదా ప్యాకేజీ సెలెక్ట్ చేయండి!');
+            return;
+        }
+
+        let finalTestsList = [];
+
+        selectedTests.forEach(t => {
+            if (t.isPackage && t.tests && t.tests.length > 0) {
+                t.tests.forEach(subTest => {
+                    if (!finalTestsList.some(et => et.code === subTest.code)) {
+                        finalTestsList.push({
+                            code: subTest.code,
+                            name: subTest.name,
+                            price: 0
+                        });
+                    }
+                });
+            } else {
+                if (!finalTestsList.some(et => et.code === t.code)) {
+                    finalTestsList.push({
+                        code: t.code,
+                        name: t.name,
+                        price: t.price
+                    });
+                }
+            }
+        });
+
+        let subTotal = selectedTests.reduce((sum, t) => sum + t.price, 0);
+        let discount = parseFloat(document.getElementById('discountInput').value) || 0;
+        let net = subTotal - discount;
+        let paid = parseFloat(document.getElementById('paidInput').value) || 0;
+        let balance = net - paid;
+
+        let patient = {
+            patientId: document.getElementById('patId').value,
+            name: (document.getElementById('patTitle').value + ' ' + name).toUpperCase(),
+            age: document.getElementById('patAge').value || '25',
+            gender: document.getElementById('patGender').value,
+            phone: document.getElementById('patPhone').value || '',
+            doctor: document.getElementById('patDoctor').value,
+            tests: finalTestsList,
+            grossAmount: subTotal,
+            discount: discount,
+            netAmount: net,
+            paidAmount: paid,
+            balanceDue: balance,
+            date: document.getElementById('patDateTime').value,
+            results: {}
+        };
+
+        let patients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        patients.push(patient);
+        localStorage.setItem('swarnaPatientsList', JSON.stringify(patients));
+        localStorage.setItem('currentPatient', JSON.stringify(patient));
+
+        if(actionType === 'register') {
+            window.location.href = 'report.html';
+        } else if(actionType === 'next') {
+            alert('పేషెంట్ విజయవంతంగా సేవ్ అయ్యారు! తదుపరి పేషెంట్ కోసం పేజీ రిఫ్రెష్ అవుతోంది.');
+            window.location.reload();
+        } else if(actionType === 'whatsapp') {
+            let phone = patient.phone || '9603763369';
+            let cleanPhone = phone.replace(/\D/g, '');
+            if(cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+            let msg = `నమస్కారం ${patient.name} గారు,\nస్వర్ణ డయాగ్నోస్టిక్స్, మనుగూరులో మీ రిజిస్ట్రేషన్ విజయవంతమైంది. బిల్లింగ్ మొత్తం: ₹${net}`;
+            window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+            window.location.href = 'report.html';
+        }
+    }
+
+    function saveAndRegister() {
+        savePatientRegistration('register');
+    }
+
+    function saveAndNextPatient() {
+        savePatientRegistration('next');
+    }
+
+    function saveAndWhatsApp() {
+        savePatientRegistration('whatsapp');
+    }
+</script>
+</body>
+</html>

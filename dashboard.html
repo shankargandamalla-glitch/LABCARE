@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+   <style>
+    body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; overflow: hidden; }
+    .app-container { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    
+    .sidebar { 
+        width: 270px !important; 
+        min-width: 270px !important; 
+        max-width: 270px !important; 
+        background: #ffffff; 
+        border-right: 1px solid #cbd5e1; 
+        display: flex; 
+        flex-direction: column; 
+        flex-shrink: 0; 
+        height: 100vh;
+        overflow-y: auto;
+    }
+    .sidebar-brand { padding: 16px 18px; font-weight: 800; font-size: 1.05rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 8px; background: #fff; position: sticky; top: 0; z-index: 10; }
+    .sidebar-menu { list-style: none; padding: 10px; margin: 0; overflow-y: auto; flex-grow: 1; }
+    .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.85rem; border-radius: 8px; margin-bottom: 4px; transition: all 0.2s; white-space: nowrap; cursor: pointer; }
+    .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+
+    .main-content { flex-grow: 1; overflow-y: auto; padding: 25px; background: #f8fafc; height: 100vh; box-sizing: border-box; }
+    
+    .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+    .stat-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; }
+    .stat-card.due { border-left: 4px solid #dc3545; }
+    
+    .table-clean th { font-size: 0.82rem; font-weight: 700; color: #334155; background: #e2e8f0; padding: 12px 10px; border: none; }
+    .table-clean td { font-size: 0.84rem; vertical-align: middle; padding: 10px; border: none; border-bottom: 1px solid #f1f5f9; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-flask-vial text-primary"></i>
+            <span>SWARNA LIS</span>
+            <span class="badge bg-secondary ms-auto" id="userRoleBadge" style="font-size: 0.65rem;">Staff</span>
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" onclick="logoutStaffSession()" title="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html" class="active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html"><i class="fa-solid fa-file-waveform"></i> Report Queue</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
+            <li><a href="backup.html"><i class="fa-solid fa-database"></i> Backup & Restore</a></li>
+            <li><a href="doctor_summary.html"><i class="fa-solid fa-user-doctor"></i> Doctor Commission</a></li>
+            <li><a href="all_tests.html"><i class="fa-solid fa-folder-open"></i> All Tests Records</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents Inventory</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-boxes-stacked"></i> Packages</a></li>
+            <li><a href="offers.html"><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp Offers</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <!-- Top Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="stat-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase fw-bold mb-1 opacity-75" style="font-size: 0.8rem;">Today's Total Patients (In-Lab + Out-Lab) — <span id="todayDateLabel"></span></h6>
+                            <h2 class="fw-bold m-0" id="todayCount">0</h2>
+                        </div>
+                        <div class="fs-1 opacity-50"><i class="fa-solid fa-user-group"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card due shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase fw-bold mb-1 opacity-75" style="font-size: 0.8rem;">Total Payment Dues</h6>
+                            <h2 class="fw-bold m-0" id="totalDueAmount">₹0</h2>
+                        </div>
+                        <div class="fs-1 opacity-50"><i class="fa-solid fa-wallet"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Reports Table -->
+        <div class="card-box">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-calendar-day text-primary me-2"></i> Today's Registered Patients (In-Lab & Out-Lab)</h5>
+            <div class="table-responsive">
+                <table class="table table-clean align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>UHID / ID</th>
+                            <th>Patient Name</th>
+                            <th>Age/Sex</th>
+                            <th>Doctor</th>
+                            <th>Tests Conducted</th>
+                            <th>Net Bill (₹)</th>
+                            <th>Paid (₹)</th>
+                            <th>Due (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="todayReportsBody">
+                        <tr><td colspan="8" class="text-center text-muted py-3">No patients registered today.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payment Dues Table -->
+        <div class="card-box">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i> Pending Payment Dues</h5>
+            <div class="table-responsive">
+                <table class="table table-clean align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>UHID</th>
+                            <th>Patient Name</th>
+                            <th>Phone No</th>
+                            <th>Reg Date</th>
+                            <th>Total Bill (₹)</th>
+                            <th>Paid (₹)</th>
+                            <th>Balance Due (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="duesTableBody">
+                        <tr><td colspan="7" class="text-center text-muted py-3">No pending dues found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function logoutStaffSession() {
+        sessionStorage.removeItem('swarnaLoggedInStaff');
+        sessionStorage.removeItem('swarnaDashboardUnlocked');
+        window.location.href = 'login.html';
+    }
+
+    function getTodayDDMMYYYY() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function extractDDMMYYYY(dateStr) {
+        if (!dateStr) return '';
+        const str = String(dateStr).trim();
+
+        const slashMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (slashMatch) {
+            const dd = slashMatch[1].padStart(2, '0');
+            const mm = slashMatch[2].padStart(2, '0');
+            const yyyy = slashMatch[3];
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (isoMatch) {
+            const yyyy = isoMatch[1];
+            const mm = isoMatch[2].padStart(2, '0');
+            const dd = isoMatch[3].padStart(2, '0');
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        return '';
+    }
+
+    function isTodayDDMMYYYY(dateStr) {
+        if (!dateStr) return false;
+        const todayStr = getTodayDDMMYYYY();
+        const recDate = extractDDMMYYYY(dateStr);
+        if (recDate) {
+            if (recDate === todayStr) return true;
+        }
+        const parts = String(dateStr).split(',')[0].trim().split('/');
+        if (parts.length === 3) {
+            const a = parts[0].padStart(2, '0');
+            const b = parts[1].padStart(2, '0');
+            const c = parts[2];
+            return `${a}/${b}/${c}` === todayStr || `${b}/${a}/${c}` === todayStr;
+        }
+        return false;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById('todayDateLabel').innerText = getTodayDDMMYYYY();
+
+        let activeStaff = null;
+        try {
+            activeStaff = JSON.parse(sessionStorage.getItem('swarnaLoggedInStaff'));
+        } catch (e) {
+            activeStaff = null;
+        }
+
+        let role = (activeStaff && activeStaff.staffId)
+            ? activeStaff.staffId
+            : (localStorage.getItem('swarnaUserRole') || 'Staff');
+        document.getElementById('userRoleBadge').innerText = role;
+
+        let isUnlocked = sessionStorage.getItem('swarnaDashboardUnlocked') === 'true';
+
+        if(!isUnlocked) {
+            document.getElementById('totalDueAmount').innerHTML = `₹XXXX <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 ms-2" onclick="unlockDashboardAmounts()"><i class="fa-solid fa-lock"></i> Unlock</button>`;
+            document.getElementById('totalDueAmount').style.fontSize = '1.1rem';
+        }
+
+        loadDashboardData(isUnlocked);
+    });
+
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'swarnaOutLabRecords' || e.key === 'swarnaPatientsList') {
+            let isUnlocked = sessionStorage.getItem('swarnaDashboardUnlocked') === 'true';
+            loadDashboardData(isUnlocked);
+        }
+    });
+
+    function unlockDashboardAmounts() {
+        let enteredPin = prompt("🔒 Enter Admin PIN to view revenue and accounts:");
+        let correctPin = localStorage.getItem('swarnaAdminPin') || '1234';
+        
+        if(enteredPin === correctPin) {
+            sessionStorage.setItem('swarnaDashboardUnlocked', 'true');
+            alert('🔓 Unlocked Successfully!');
+            location.reload();
+        } else if(enteredPin !== null) {
+            alert('❌ Wrong Admin PIN!');
+        }
+    }
+
+    function loadDashboardData(isUnlocked) {
+        let patients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let outlabRecords = JSON.parse(localStorage.getItem('swarnaOutLabRecords')) || [];
+        
+        let todayBody = document.getElementById('todayReportsBody');
+        let duesBody = document.getElementById('duesTableBody');
+        
+        todayBody.innerHTML = '';
+        duesBody.innerHTML = '';
+
+        let totalDue = 0;
+        let todayList = [];
+        let duesList = [];
+
+        patients.forEach(p => {
+            let net = parseFloat(p.netAmount || p.total || 0);
+            let paid = parseFloat(p.paidAmount || p.advance || 0);
+            let due = Math.max(0, net - paid);
+
+            if (isTodayDDMMYYYY(p.date)) {
+                todayList.push({
+                    id: p.patientId || 'SD-000',
+                    name: p.name || '--',
+                    age: p.age || '-',
+                    gender: p.gender || '-',
+                    doctor: p.doctor || 'Self',
+                    tests: p.tests ? p.tests.map(t => t.name || t.code).join(', ') : 'General',
+                    net: net,
+                    paid: paid,
+                    due: due,
+                    type: 'inlab'
+                });
+            }
+
+            if(due > 0) {
+                totalDue += due;
+                duesList.push({ ...p, calculatedDue: due });
+            }
+        });
+
+        outlabRecords.forEach(o => {
+            let fee = parseFloat(o.fee || o.netAmount || o.billAmount || 0);
+            let paid = o.paidAmount !== undefined ? parseFloat(o.paidAmount) : fee;
+            let due = o.balanceDue !== undefined ? Math.max(0, parseFloat(o.balanceDue)) : Math.max(0, fee - paid);
+            let recId = o.id || o.patientId || 'OUT-00';
+            let recName = o.name || o.patientName || '--';
+
+            if (isTodayDDMMYYYY(o.date)) {
+                todayList.push({
+                    id: recId,
+                    name: recName,
+                    age: o.age || '30',
+                    gender: o.gender || '-',
+                    doctor: o.doctor || 'Self',
+                    tests: `<span class="badge bg-danger text-white">Out-Lab: ${o.testName || 'Test'}</span>`,
+                    net: fee,
+                    paid: paid,
+                    due: due,
+                    type: 'outlab'
+                });
+            }
+
+            if (due > 0) {
+                totalDue += due;
+                duesList.push({
+                    patientId: recId,
+                    name: recName,
+                    phone: o.phone || 'N/A',
+                    date: o.date || 'N/A',
+                    netAmount: fee,
+                    paidAmount: paid,
+                    calculatedDue: due
+                });
+            }
+        });
+
+        document.getElementById('todayCount').innerText = todayList.length;
+
+        if(todayList.length === 0) {
+            todayBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-3">No patients registered today (${getTodayDDMMYYYY()}).</td></tr>`;
+        } else {
+            todayList.slice().reverse().forEach(item => {
+                let displayNet = isUnlocked ? `₹${item.net}` : `₹***`;
+                let displayPaid = isUnlocked ? `₹${item.paid}` : `₹***`;
+                let displayDue = isUnlocked ? `₹${item.due}` : `₹***`;
+
+                let idBadgeClass = item.type === 'outlab' ? 'text-danger fw-bold' : 'text-primary fw-bold';
+
+                todayBody.innerHTML += `
+                    <tr>
+                        <td class="${idBadgeClass}">${item.id}</td>
+                        <td class="text-uppercase fw-semibold">${item.name}</td>
+                        <td>${item.age} Yrs / ${item.gender}</td>
+                        <td>${item.doctor}</td>
+                        <td><small>${item.tests}</small></td>
+                        <td class="fw-bold">${displayNet}</td>
+                        <td class="fw-bold">${displayPaid}</td>
+                        <td class="fw-bold">${displayDue}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        if(isUnlocked) {
+            document.getElementById('totalDueAmount').innerText = '₹' + totalDue;
+        }
+
+        if(duesList.length === 0) {
+            duesBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">No pending dues found.</td></tr>`;
+        } else {
+            duesList.slice().reverse().forEach(p => {
+                let net = parseFloat(p.netAmount || p.total || 0);
+                let paid = parseFloat(p.paidAmount || p.advance || 0);
+                
+                let displayNet = isUnlocked ? `₹${net}` : `₹***`;
+                let displayPaid = isUnlocked ? `₹${paid}` : `₹***`;
+                let displayDue = isUnlocked ? `₹${p.calculatedDue}` : `₹***`;
+
+                duesBody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold text-primary">${p.patientId}</td>
+                        <td class="fw-semibold text-uppercase">${p.name}</td>
+                        <td>${p.phone || 'N/A'}</td>
+                        <td>${p.date || 'N/A'}</td>
+                        <td>${displayNet}</td>
+                        <td class="text-success fw-bold">${displayPaid}</td>
+                        <td class="text-danger fw-bold">${displayDue}</td>
+                    </tr>
+                `;
+            });
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Staff & Admin Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%);
+            font-family: 'Segoe UI', sans-serif;
+            color: #0f172a;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-shell {
+            width: 100%;
+            max-width: 980px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        .brand-panel {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 28px 24px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(2, 132, 199, 0.25);
+            color: #7dd3fc;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            width: fit-content;
+        }
+        .form-panel {
+            padding: 28px 26px;
+        }
+        .table-clean th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .table-clean td {
+            font-size: 0.83rem;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-shell">
+    <div class="row g-0">
+        <!-- Left Brand Info -->
+        <div class="col-lg-4">
+            <div class="brand-panel">
+                <div>
+                    <div class="brand-badge mb-3">
+                        <i class="fa-solid fa-shield-halved"></i> SWARNA LIS ACCESS
+                    </div>
+                    <h4 class="fw-bold mb-2">Swarna Diagnostics</h4>
+                    <p class="small text-light opacity-75 mb-4">
+                        Admin &amp; Staff Login portal. Staff IDs and passwords are issued exclusively by Admin.
+                    </p>
+                    <div class="small mb-2"><i class="fa-solid fa-location-dot text-info me-2"></i>Opp. Sravya Nursing Home, Bandarugudem, Manuguru</div>
+                    <div class="small"><i class="fa-solid fa-phone text-info me-2"></i>9603763369</div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-secondary small text-light opacity-75">
+                    <div><strong>Active Session:</strong> <span id="currentSessionText">Not Logged In</span></div>
+                    <div class="mt-2 d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-outline-light btn-sm fw-bold" id="goDashboardBtn" onclick="goToDashboardIfLoggedIn()">
+                            <i class="fa-solid fa-lock me-1" id="dashLockIcon"></i> Go to Dashboard
+                        </button>
+                        <button type="button" class="btn btn-outline-warning btn-sm fw-bold d-none" id="logoutBtn" onclick="logoutCurrentUser()">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Forms -->
+        <div class="col-lg-8">
+            <div class="form-panel">
+                <ul class="nav nav-pills mb-4 gap-2" id="loginTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabStaffLogin" type="button">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Staff Login
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabAdminLogin" type="button">
+                            <i class="fa-solid fa-user-shield me-1"></i> Admin Login
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabChangePassword" type="button">
+                            <i class="fa-solid fa-key me-1"></i> Change Password
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabAdminConsole" type="button">
+                            <i class="fa-solid fa-users-gear me-1"></i> Staff ID Setup
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- 1. Staff Login -->
+                    <div class="tab-pane fade show active" id="tabStaffLogin">
+                        <h5 class="fw-bold mb-1">Staff Login</h5>
+                        <p class="text-muted small mb-3">Admin అందించిన Staff ID మరియు Password ఎంటర్ చేసి లాగిన్ అవ్వండి.</p>
+
+                        <form onsubmit="handleStaffLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Staff ID</label>
+                                <input type="text" class="form-control text-uppercase fw-bold" id="loginStaffId" placeholder="e.g. STF001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Password</label>
+                                <input type="password" class="form-control" id="loginStaffPassword" placeholder="Enter your password" required>
+                            </div>
+                            <div class="alert alert-danger py-2 small d-none" id="loginErrorBox"></div>
+                            <button type="submit" class="btn btn-primary fw-bold px-4">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Staff Login
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- 2. Dedicated Admin Login -->
+                    <div class="tab-pane fade" id="tabAdminLogin">
+                        <h5 class="fw-bold mb-1">Admin Login</h5>
+                        <p class="text-muted small mb-3">Admin ID (<code>ADMIN01</code>) మరియు Admin Password తో లాగిన్ అవ్వండి.</p>
+
+                        <form onsubmit="handleAdminLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Admin ID</label>
+                                <input type="text" class="form-control text-uppercase fw-bold" id="loginAdminId" value="ADMIN01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Admin Password</label>
+                                <input type="password" class="form-control" id="loginAdminPassword" placeholder="Enter Admin Password" required>
+                            </div>
+                            <div class="alert alert-danger py-2 small d-none" id="adminLoginErrorBox"></div>
+                            <button type="submit" class="btn btn-dark fw-bold px-4">
+                                <i class="fa-solid fa-user-shield me-1"></i> Login as Admin
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- 3. Change Password (Staff or Admin) -->
+                    <div class="tab-pane fade" id="tabChangePassword">
+                        <h5 class="fw-bold mb-1">Change Password (Staff / Admin)</h5>
+                        <p class="text-muted small mb-3">మీ ID (<code>STF001</code> లేదా <code>ADMIN01</code>), ప్రస్తుత Password మరియు కొత్త Password ఎంటర్ చేయండి.</p>
+
+                        <form onsubmit="handleChangePassword(event)">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">User / Staff / Admin ID</label>
+                                    <input type="text" class="form-control form-control-sm text-uppercase fw-bold" id="cpStaffId" placeholder="e.g. STF001 or ADMIN01" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Current Password</label>
+                                    <input type="password" class="form-control form-control-sm" id="cpOldPassword" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">New Password (min 4 chars)</label>
+                                    <input type="password" class="form-control form-control-sm" id="cpNewPassword" minlength="4" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Confirm New Password</label>
+                                    <input type="password" class="form-control form-control-sm" id="cpConfirmPassword" minlength="4" required>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-success btn-sm fw-bold px-3">
+                                    <i class="fa-solid fa-check me-1"></i> Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 4. Admin Staff ID & Password Setup Console -->
+                    <div class="tab-pane fade" id="tabAdminConsole">
+                        <h5 class="fw-bold mb-1">Admin Staff ID &amp; Password Manager</h5>
+                        <p class="text-muted small mb-3">కొత్త Staff ID, Password క్రియేట్ చేయడానికి లేదా మార్చడానికి Admin PIN (<code>1234</code>) తో అన్‌లాక్ చేయండి.</p>
+
+                        <div id="adminLockedBox" class="bg-light border rounded-3 p-3 mb-3">
+                            <label class="form-label small fw-bold mb-1">Admin PIN</label>
+                            <div class="d-flex gap-2" style="max-width: 320px;">
+                                <input type="password" class="form-control form-control-sm fw-bold" id="adminUnlockPinInput" placeholder="Enter Admin PIN">
+                                <button type="button" class="btn btn-dark btn-sm fw-bold px-3" onclick="unlockAdminConsole()">Unlock</button>
+                            </div>
+                            <div class="text-danger small fw-bold mt-1 d-none" id="adminPinErr">తప్పు Admin PIN!</div>
+                        </div>
+
+                        <div id="adminUnlockedBox" class="d-none">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-dark">Admin Console Unlocked</span>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="lockAdminConsole()">Lock Admin</button>
+                            </div>
+
+                            <form class="row g-2 bg-light border rounded-3 p-3 mb-3" onsubmit="handleCreateOrUpdateStaff(event)">
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold mb-1">Staff ID *</label>
+                                    <input type="text" class="form-control form-control-sm text-uppercase fw-bold" id="admStaffId" placeholder="STF002" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold mb-1">Staff Name *</label>
+                                    <input type="text" class="form-control form-control-sm" id="admStaffName" placeholder="Full Name" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold mb-1">Password *</label>
+                                    <input type="text" class="form-control form-control-sm" id="admStaffPass" placeholder="Set Password" minlength="4" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold mb-1">Role / Status</label>
+                                    <select class="form-select form-select-sm" id="admStaffActive">
+                                        <option value="true">Active Staff</option>
+                                        <option value="false">Disabled</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <button type="submit" class="btn btn-primary btn-sm fw-bold">
+                                        <i class="fa-solid fa-user-plus me-1"></i> Save Staff ID &amp; Password
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+                                <table class="table table-bordered table-sm table-clean mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Staff ID</th>
+                                            <th>Name</th>
+                                            <th>Password</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminStaffTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const STAFF_USERS_KEY = 'swarnaStaffUsersList';
+    const ADMIN_AUTH_KEY = 'swarnaAdminAuthAccount';
+    const ACTIVE_SESSION_KEY = 'swarnaLoggedInStaff';
+    let adminConsoleUnlocked = false;
+
+    function getAdminPin() {
+        return localStorage.getItem('swarnaAdminPin') || '1234';
+    }
+
+    function seedAccountsIfEmpty() {
+        const existingStaff = JSON.parse(localStorage.getItem(STAFF_USERS_KEY));
+        if (!Array.isArray(existingStaff) || existingStaff.length === 0) {
+            const initialStaff = [
+                {
+                    staffId: 'STF001',
+                    name: 'Lab Technician 1',
+                    password: 'pass123',
+                    role: 'Staff',
+                    active: true
+                }
+            ];
+            localStorage.setItem(STAFF_USERS_KEY, JSON.stringify(initialStaff));
+        }
+
+        const existingAdmin = JSON.parse(localStorage.getItem(ADMIN_AUTH_KEY));
+        if (!existingAdmin || !existingAdmin.adminId) {
+            localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify({
+                adminId: 'ADMIN01',
+                name: 'Lab Admin',
+                password: getAdminPin(),
+                role: 'Admin'
+            }));
+        }
+    }
+
+    function getAdminAccount() {
+        seedAccountsIfEmpty();
+        return JSON.parse(localStorage.getItem(ADMIN_AUTH_KEY));
+    }
+
+    function saveAdminAccount(acc) {
+        localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(acc));
+    }
+
+    function getStaffUsers() {
+        seedAccountsIfEmpty();
+        return JSON.parse(localStorage.getItem(STAFF_USERS_KEY)) || [];
+    }
+
+    function saveStaffUsers(list) {
+        localStorage.setItem(STAFF_USERS_KEY, JSON.stringify(list));
+    }
+
+    function getActiveSession() {
+        try {
+            const session = JSON.parse(sessionStorage.getItem(ACTIVE_SESSION_KEY));
+            return session && session.staffId ? session : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function renderSessionStatus() {
+        const session = getActiveSession();
+        const textEl = document.getElementById('currentSessionText');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const dashBtn = document.getElementById('goDashboardBtn');
+        const dashIcon = document.getElementById('dashLockIcon');
+
+        if (session) {
+            textEl.innerText = `${session.name} (${session.staffId} • ${session.role || 'Staff'})`;
+            logoutBtn.classList.remove('d-none');
+            dashBtn.classList.remove('opacity-50');
+            dashIcon.className = 'fa-solid fa-arrow-right me-1';
+        } else {
+            textEl.innerText = 'Not Logged In';
+            logoutBtn.classList.add('d-none');
+            dashBtn.classList.add('opacity-50');
+            dashIcon.className = 'fa-solid fa-lock me-1';
+        }
+    }
+
+    function goToDashboardIfLoggedIn() {
+        const session = getActiveSession();
+        if (!session) {
+            alert('ముందు Staff లేదా Admin ID & Password తో లాగిన్ అవ్వండి!');
+            const idInput = document.getElementById('loginStaffId');
+            if (idInput) idInput.focus();
+            return;
+        }
+        window.location.href = 'dashboard.html';
+    }
+
+    function logoutCurrentUser() {
+        sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+        sessionStorage.removeItem('swarnaDashboardUnlocked');
+        renderSessionStatus();
+        alert('లాగౌట్ పూర్తయింది.');
+    }
+
+    function handleStaffLogin(event) {
+        event.preventDefault();
+        const inputId = document.getElementById('loginStaffId').value.trim().toUpperCase();
+        const inputPass = document.getElementById('loginStaffPassword').value;
+        const errBox = document.getElementById('loginErrorBox');
+
+        const users = getStaffUsers();
+        const matched = users.find(u => String(u.staffId || '').trim().toUpperCase() === inputId);
+
+        if (!matched) {
+            errBox.innerText = 'ఈ Staff ID లేదు! దయచేసి Admin ను సంప్రదించండి.';
+            errBox.classList.remove('d-none');
+            return;
+        }
+        if (matched.active === false) {
+            errBox.innerText = 'ఈ Staff ID ప్రస్తుతం Disabled లో ఉంది.';
+            errBox.classList.remove('d-none');
+            return;
+        }
+        if (matched.password !== inputPass) {
+            errBox.innerText = 'తప్పు Password! మళ్లీ ప్రయత్నించండి.';
+            errBox.classList.remove('d-none');
+            return;
+        }
+
+        errBox.classList.add('d-none');
+        sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({
+            staffId: matched.staffId,
+            name: matched.name,
+            role: 'Staff',
+            loggedInAt: new Date().toISOString()
+        }));
+
+        renderSessionStatus();
+        alert(`స్వాగతం ${matched.name} (${matched.staffId})!`);
+        window.location.href = 'dashboard.html';
+    }
+
+    function handleAdminLogin(event) {
+        event.preventDefault();
+        const inputAdminId = document.getElementById('loginAdminId').value.trim().toUpperCase();
+        const inputAdminPass = document.getElementById('loginAdminPassword').value;
+        const errBox = document.getElementById('adminLoginErrorBox');
+
+        const adminAcc = getAdminAccount();
+        const validIds = [String(adminAcc.adminId || 'ADMIN01').trim().toUpperCase(), 'ADMIN'];
+
+        if (!validIds.includes(inputAdminId)) {
+            errBox.innerText = 'తప్పు Admin ID! ADMIN01 ఎంటర్ చేయండి.';
+            errBox.classList.remove('d-none');
+            return;
+        }
+
+        if (inputAdminPass !== adminAcc.password) {
+            errBox.innerText = 'తప్పు Admin Password!';
+            errBox.classList.remove('d-none');
+            return;
+        }
+
+        errBox.classList.add('d-none');
+        sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({
+            staffId: adminAcc.adminId || 'ADMIN01',
+            name: adminAcc.name || 'Lab Admin',
+            role: 'Admin',
+            loggedInAt: new Date().toISOString()
+        }));
+        sessionStorage.setItem('swarnaDashboardUnlocked', 'true');
+
+        renderSessionStatus();
+        alert(`స్వాగతం Admin (${adminAcc.adminId || 'ADMIN01'})!`);
+        window.location.href = 'dashboard.html';
+    }
+
+    function handleChangePassword(event) {
+        event.preventDefault();
+        const targetId = document.getElementById('cpStaffId').value.trim().toUpperCase();
+        const oldPass = document.getElementById('cpOldPassword').value;
+        const newPass = document.getElementById('cpNewPassword').value;
+        const confirmPass = document.getElementById('cpConfirmPassword').value;
+
+        if (newPass !== confirmPass) {
+            alert('New Password మరియు Confirm Password ఒకేలా ఉండాలి!');
+            return;
+        }
+
+        const adminAcc = getAdminAccount();
+        const adminIds = [String(adminAcc.adminId || 'ADMIN01').trim().toUpperCase(), 'ADMIN'];
+
+        if (adminIds.includes(targetId)) {
+            if (adminAcc.password !== oldPass) {
+                alert('ప్రస్తుత Admin Password తప్పుగా ఉంది!');
+                return;
+            }
+            adminAcc.password = newPass;
+            saveAdminAccount(adminAcc);
+            localStorage.setItem('swarnaAdminPin', newPass);
+
+            document.getElementById('cpStaffId').value = '';
+            document.getElementById('cpOldPassword').value = '';
+            document.getElementById('cpNewPassword').value = '';
+            document.getElementById('cpConfirmPassword').value = '';
+            alert('Admin Password విజయవంతంగా అప్‌డేట్ అయింది!');
+            return;
+        }
+
+        const users = getStaffUsers();
+        const idx = users.findIndex(u => String(u.staffId || '').trim().toUpperCase() === targetId);
+
+        if (idx === -1) {
+            alert('ఈ Staff / Admin ID దొరకలేదు!');
+            return;
+        }
+        if (users[idx].password !== oldPass) {
+            alert('ప్రస్తుత Current Password తప్పుగా ఉంది!');
+            return;
+        }
+
+        users[idx].password = newPass;
+        saveStaffUsers(users);
+
+        document.getElementById('cpStaffId').value = '';
+        document.getElementById('cpOldPassword').value = '';
+        document.getElementById('cpNewPassword').value = '';
+        document.getElementById('cpConfirmPassword').value = '';
+
+        if (adminConsoleUnlocked) {
+            renderAdminStaffTable();
+        }
+        alert('Password విజయవంతంగా అప్‌డేట్ అయింది!');
+    }
+
+    function unlockAdminConsole() {
+        const pin = document.getElementById('adminUnlockPinInput').value.trim();
+        const errEl = document.getElementById('adminPinErr');
+        const adminAcc = getAdminAccount();
+        const validPins = [getAdminPin(), adminAcc.password].filter(Boolean);
+
+        if (!validPins.includes(pin)) {
+            errEl.classList.remove('d-none');
+            return;
+        }
+        errEl.classList.add('d-none');
+        adminConsoleUnlocked = true;
+        document.getElementById('adminLockedBox').classList.add('d-none');
+        document.getElementById('adminUnlockedBox').classList.remove('d-none');
+        renderAdminStaffTable();
+    }
+
+    function lockAdminConsole() {
+        adminConsoleUnlocked = false;
+        document.getElementById('adminUnlockPinInput').value = '';
+        document.getElementById('adminUnlockedBox').classList.add('d-none');
+        document.getElementById('adminLockedBox').classList.remove('d-none');
+    }
+
+    function handleCreateOrUpdateStaff(event) {
+        event.preventDefault();
+        if (!adminConsoleUnlocked) {
+            alert('ముందు Admin PIN తో Unlock చేయండి!');
+            return;
+        }
+
+        const staffId = document.getElementById('admStaffId').value.trim().toUpperCase();
+        const name = document.getElementById('admStaffName').value.trim();
+        const password = document.getElementById('admStaffPass').value;
+        const active = document.getElementById('admStaffActive').value === 'true';
+
+        if (!staffId || !name || password.length < 4) {
+            alert('దయచేసి Staff ID, Name మరియు కనీసం 4 అక్షరాల Password ఇవ్వండి.');
+            return;
+        }
+
+        const users = getStaffUsers();
+        const idx = users.findIndex(u => String(u.staffId || '').trim().toUpperCase() === staffId);
+
+        const record = {
+            staffId: staffId,
+            name: name,
+            password: password,
+            role: 'Staff',
+            active: active
+        };
+
+        if (idx >= 0) {
+            users[idx] = record;
+        } else {
+            users.push(record);
+        }
+
+        saveStaffUsers(users);
+        document.getElementById('admStaffId').value = '';
+        document.getElementById('admStaffName').value = '';
+        document.getElementById('admStaffPass').value = '';
+        document.getElementById('admStaffActive').value = 'true';
+
+        renderAdminStaffTable();
+        alert(`Staff ID (${staffId}) సేవ్ అయింది!`);
+    }
+
+    function editStaffRow(staffId) {
+        if (!adminConsoleUnlocked) return;
+        const users = getStaffUsers();
+        const found = users.find(u => u.staffId === staffId);
+        if (!found) return;
+
+        document.getElementById('admStaffId').value = found.staffId;
+        document.getElementById('admStaffName').value = found.name;
+        document.getElementById('admStaffPass').value = found.password;
+        document.getElementById('admStaffActive').value = String(found.active !== false);
+    }
+
+    function deleteStaffRow(staffId) {
+        if (!adminConsoleUnlocked) return;
+        if (!confirm(`Staff ID (${staffId}) ను తొలగించాలా?`)) return;
+
+        let users = getStaffUsers();
+        users = users.filter(u => u.staffId !== staffId);
+        saveStaffUsers(users);
+        renderAdminStaffTable();
+    }
+
+    function renderAdminStaffTable() {
+        const tbody = document.getElementById('adminStaffTableBody');
+        const users = getStaffUsers();
+        tbody.innerHTML = '';
+
+        if (users.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-2">No staff accounts created yet.</td></tr>`;
+            return;
+        }
+
+        users.forEach(u => {
+            const safeId = String(u.staffId || '').replace(/'/g, "\\'");
+            const badge = u.active !== false
+                ? `<span class="badge bg-success">Active</span>`
+                : `<span class="badge bg-secondary">Disabled</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold">${u.staffId}</td>
+                    <td>${u.name}</td>
+                    <td><code>${u.password}</code></td>
+                    <td>${badge}</td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="editStaffRow('${safeId}')">Edit</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteStaffRow('${safeId}')"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        seedAccountsIfEmpty();
+        renderSessionStatus();
+    });
+</script>
+</body>
+</html>

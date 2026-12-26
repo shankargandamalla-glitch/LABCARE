@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarna Diagnostics - Report Queue</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #0f172a; margin: 0; }
+        
+        .app-container { display: flex; min-height: 100vh; width: 100%; position: relative; }
+        
+        .sidebar { 
+            width: 270px; 
+            min-width: 270px; 
+            background: #ffffff; 
+            border-right: 1px solid #cbd5e1; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            height: 100vh; 
+            overflow-y: auto; 
+            z-index: 100;
+        }
+        
+        .sidebar-brand { padding: 20px; font-weight: 800; font-size: 1.1rem; color: #0284c7; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { list-style: none; padding: 15px 10px; margin: 0; }
+        .sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 12px 15px; color: #334155; text-decoration: none; font-weight: 600; font-size: 0.88rem; border-radius: 8px; margin-bottom: 5px; transition: all 0.2s; white-space: nowrap; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: #e0f2fe; color: #0369a1; }
+        
+        .main-content { 
+            margin-left: 270px; 
+            flex-grow: 1; 
+            padding: 25px; 
+            background: #f8fafc; 
+            min-height: 100vh; 
+            box-sizing: border-box; 
+        }
+        
+        .card-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .table-clean th { font-size: 0.82rem; font-weight: 700; color: #334155; background: #e2e8f0; padding: 10px; border: none; }
+        .table-clean td { font-size: 0.86rem; vertical-align: middle; padding: 8px 10px; border: none; border-bottom: 1px solid #f1f5f9; }
+        .queue-row { cursor: pointer; transition: background 0.15s; }
+        .queue-row:hover { background-color: #f1f5f9; }
+        .report-flag-select {
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+            border: 1.5px solid #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-brand"><i class="fa-solid fa-flask-vial text-primary"></i> SWARNA LIS</div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-user-plus"></i> New Patient Entry</a></li>
+            <li><a href="report.html" class="active"><i class="fa-solid fa-file-waveform"></i> Report Queue <span class="badge bg-danger ms-auto" id="queueCountBadge">0</span></a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
+            <li><a href="backup.html"><i class="fa-solid fa-database"></i> Backup & Restore</a></li>
+            <li><a href="doctor_summary.html"><i class="fa-solid fa-user-doctor"></i> Doctor Commission</a></li>
+            <li><a href="all_tests.html"><i class="fa-solid fa-folder-open"></i> All Tests Records</a></li>
+            <li><a href="accounts.html"><i class="fa-solid fa-calculator"></i> Accounts & Ledger</a></li>
+            <li><a href="doctors.html"><i class="fa-solid fa-user-doctor"></i> Manage Doctors</a></li>
+            <li><a href="outsource.html"><i class="fa-solid fa-droplet"></i> CBC Outsource Dues</a></li>
+            <li><a href="outlab.html"><i class="fa-solid fa-truck-medical"></i> Out-Lab Tests</a></li>
+            <li><a href="inventory.html"><i class="fa-solid fa-boxes-stacked"></i> Reagents & Test Costs</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-boxes-stacked"></i> Packages</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="card-box">
+            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-list-check text-primary me-2"></i> Pending Report Entry Queue</h6>
+            <div class="table-responsive">
+                <table class="table table-clean align-middle mb-0">
+                    <thead>
+                        <tr><th>UHID</th><th>Patient Name</th><th>Age/Sex</th><th>Referred Doctor</th><th>Assigned Tests</th><th class="text-end">Action</th></tr>
+                    </thead>
+                    <tbody id="queueTableBody">
+                        <tr><td colspan="6" class="text-center text-muted py-3">No pending patients in queue.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Result Entry Form Section -->
+        <div class="card-box" id="resultEntryCard" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                <div>
+                    <h4 class="fw-bold text-dark m-0"><i class="fa-solid fa-file-waveform text-primary me-2"></i> CLINICAL REPORT ENTRY & AUTO-CALCULATIONS</h4>
+                    <small class="text-muted">Auto-calculates CBC, Bilirubin, Complete Urine & L/H Flags.</small>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-warning btn-sm fw-bold text-dark shadow-none" onclick="openManageTestsModal()"><i class="fa-solid fa-sliders me-1"></i> Add / Remove Tests</button>
+                    <button type="button" class="btn btn-success btn-sm fw-bold px-3 shadow-none" onclick="sendPatientWhatsApp()"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</button>
+                    <a href="bill.html" class="btn btn-outline-primary btn-sm fw-bold shadow-none" target="_blank"><i class="fa-solid fa-file-invoice-dollar me-1"></i> Bill</a>
+                    <button type="button" class="btn btn-primary btn-sm fw-bold px-3 shadow-none" onclick="goToPrint()"><i class="fa-solid fa-print me-1"></i> Print Preview</button>
+                </div>
+            </div>
+
+            <div class="card bg-light border p-3 mb-4 rounded-3 shadow-sm">
+                <div class="row g-2" style="font-size: 0.88rem;">
+                    <div class="col-md-3"><strong>Patient Name:</strong> <span id="repName" class="text-uppercase fw-bold text-dark">--</span></div>
+                    <div class="col-md-3"><strong>Age / Gender:</strong> <span id="repAgeGender">--</span></div>
+                    <div class="col-md-2"><strong>Phone:</strong> <span id="repPhone">--</span></div>
+                    <div class="col-md-2"><strong>UHID:</strong> <span id="repId" class="text-primary fw-bold">--</span></div>
+                    <div class="col-md-2"><strong>Date:</strong> <span id="repDate">--</span></div>
+                </div>
+            </div>
+
+            <div id="reportSectionsContainer"></div>
+
+            <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                <button type="button" class="btn btn-primary btn-lg fw-bold px-4 shadow" onclick="goToPrint()">
+                    <i class="fa-solid fa-print me-2"></i> Save & Go To Print Preview
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Tests Modal (Add / Remove Wrong Test + Auto Bill Sync) -->
+<div class="modal fade" id="manageTestsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="fa-solid fa-sliders me-2 text-warning"></i> Manage Assigned Tests (Add / Remove)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small mb-3">
+                    పొరపాటున వేరే టెస్ట్ సెలెక్ట్ చేసి ఇక్కడికి వచ్చి ఉంటే ఇక్కడ <strong>Remove</strong> చేసి, సరైన టెస్ట్‌ని <strong>Add</strong> చేయవచ్చు. బిల్ అమౌంట్ కూడా ఆటోమేటిక్‌గా అప్‌డేట్ అవుతుంది.
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2">Current Assigned Tests</h6>
+                <div class="table-responsive border rounded mb-4" style="max-height: 220px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Code</th>
+                                <th class="text-end">Price (₹)</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignedTestsManageBody"></tbody>
+                    </table>
+                </div>
+
+                <h6 class="fw-bold text-primary mb-2">Add Test to This Patient</h6>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <select class="form-select form-select-sm" id="addTestSelect">
+                            <option value="">-- Select Test to Add --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="button" class="btn btn-primary btn-sm fw-bold w-100" onclick="addSelectedTestToPatient()">
+                            <i class="fa-solid fa-plus me-1"></i> Add Test
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+                <div class="row text-center small fw-bold bg-light p-2 rounded border mx-0">
+                    <div class="col-4">Gross: <span id="modalGrossAmt" class="text-dark">₹0</span></div>
+                    <div class="col-4">Net Bill: <span id="modalNetAmt" class="text-primary">₹0</span></div>
+                    <div class="col-4">Balance Due: <span id="modalDueAmt" class="text-danger">₹0</span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const deptOrderList = ['HAEMATOLOGY', 'SEROLOGY', 'BIOCHEMISTRY', 'PATHOLOGY', 'OUT-LAB', 'PACKAGES'];
+
+    const catalogPricesMap = {
+        'CBC': 300, 'HB': 50, 'ESR': 100, 'AEC': 100, 'BT_CT': 200, 'BLOOD_GROUP': 50,
+        'RA_FACTOR': 600, 'WIDAL': 200, 'DENGU': 800, 'MALARIA': 200, 'HBSAG': 250, 'HIV': 350, 'HCV': 350, 'VDRL': 300,
+        'RBS': 100, 'FBS_PPBS': 200, 'UREA': 200, 'CREATININE': 250, 'URIC_ACID': 200, 'LFT_BILI': 200, 'CALCIUM': 250, 'CRP': 500, 'OGTT': 500, 'LFT': 600,
+        'URINE_ROUTINE': 100, 'URINE_MICROSCOPY': 100, 'UPT': 100, 'URINE_HCG': 100, 'URINE_SUGAR': 50, 'URINE_ALBUMIN': 50, 'SEMEN': 250,
+        'HBA1C': 600, 'THYROID': 450, 'LIPID': 600
+    };
+
+    const testTemplates = {
+        // 1. HAEMATOLOGY
+        'CBC': [
+            { key: "hb", name: "Hemoglobin", unit: "g/dL", ref: "M: 13.5-17.5 | F: 12.0-15.5", min: 12.0, max: 17.5 },
+            { key: "tlc", name: "Total Leukocyte Count (TLC)", unit: "/ cumm", ref: "4000 - 11000", min: 4000, max: 11000 },
+            { key: "rbc", name: "Red Blood Count (RBC)", unit: "million/µl", ref: "3.8 - 4.8", min: 3.8, max: 4.8 },
+            { key: "lymp", name: "Lymphocytes", unit: "%", ref: "20 - 45", min: 20, max: 45 },
+            { key: "neut", name: "Neutrophils", unit: "%", ref: "40 - 75", min: 40, max: 75 },            
+            { key: "mono", name: "Monocytes", unit: "%", ref: "2 - 10", min: 2, max: 10, autoCalc: true },
+            { key: "eosi", name: "Eosinophils", unit: "%", ref: "1 - 5", min: 1, max: 5 },
+            { key: "baso", name: "Basophils", unit: "%", ref: "0 - 1", min: 0, max: 1 },
+            { key: "plt", name: "Platelet Count", unit: "Lakhs / cumm", ref: "1.5 - 4.5", min: 1.5, max: 4.5 },            
+            { key: "pcv", name: "Packed Cell Volume (PCV)", unit: "%", ref: "36 - 46", min: 36, max: 46 },
+            { key: "mcv", name: "Mean Corpuscular Volume (MCV)", unit: "fL", ref: "83.0 - 101.0", min: 83.0, max: 101.0, autoCalc: true },
+            { key: "mch", name: "Mean Corpuscular Hemoglobin (MCH)", unit: "pg", ref: "27 - 32", min: 27, max: 32, autoCalc: true },
+            { key: "mchc", name: "Mean Corpuscular Hb Concentration (MCHC)", unit: "g/dL", ref: "31.5 - 34.5", min: 31.5, max: 34.5, autoCalc: true },
+            { key: "rdw_cv", name: "RDW-CV", unit: "%", ref: "11.6 - 14.0", min: 11.6, max: 14.0 },
+            { key: "rdw_sd", name: "RDW-SD", unit: "fL", ref: "37 - 54", min: 37, max: 54 },            
+            { key: "mpv", name: "Mean Platelet Volume (MPV)", unit: "fL", ref: "6.5 - 12.0", min: 6.5, max: 12.0 },            
+            { key: "pct", name: "Platelet Haematocrit (PCT)", unit: "%", ref: "0.1 - 0.28", min: 0.1, max: 0.28 },
+            { key: "plcc", name: "P-LCC", unit: "10^3/uL", ref: "30 - 90", min: 30, max: 90 },
+            { key: "plcr", name: "P-LCR", unit: "%", ref: "10.0 - 45.0", min: 10.0, max: 45.0 }            
+        ],
+        'HB': [ { key: "hb_only", name: "Hemoglobin (Hb%)", unit: "g/dL", ref: "12.0 - 17.5", min: 12.0, max: 17.5 } ],
+        'ESR': [ { key: "esr", name: "Erythrocyte Sedimentation Rate (ESR)", unit: "mm/hr", ref: "0 - 20", min: 0, max: 20 } ],
+        'AEC': [ { key: "aec", name: "Absolute Eosinophil Count (AEC)", unit: "/cumm", ref: "40 - 440", min: 40, max: 440 } ],
+        'BT_CT': [ 
+            { key: "bt", name: "Bleeding Time (BT)", unit: "Mins", ref: "1 - 5", min: 1, max: 5 }, 
+            { key: "ct", name: "Clotting Time (CT)", unit: "Mins", ref: "4 - 10", min: 4, max: 10 } 
+        ],
+        'BLOOD_GROUP': [ 
+            { key: "blood_group_type", name: "Blood Group", unit: "", ref: "A / B / AB / O", type: "select", options: ["A", "B", "AB", "O"] },
+            { key: "rh_typing", name: "Rh Typing", unit: "", ref: "Positive / Negative", type: "select", options: ["Positive", "Negative"] }
+        ],
+
+        // 2. SEROLOGY
+        'RA_FACTOR': [ { key: "ra", name: "Rheumatoid Arthritis (RA Factor)", unit: "IU/mL", ref: "Up to 8.0", min: 0, max: 8.0 } ],
+        'WIDAL': [ 
+            { key: "w_o", name: "Salmonella typhi 'O'", unit: "", ref: "Negative (< 1:80)", type: "select", options: ["Negative (< 1:80)", "1:80", "1:160", "1:320", "1:640"] }, 
+            { key: "w_h", name: "Salmonella typhi 'H'", unit: "", ref: "Negative (< 1:80)", type: "select", options: ["Negative (< 1:80)", "1:80", "1:160", "1:320", "1:640"] }, 
+            { key: "w_ah", name: "Salmonella paratyphi 'AH'", unit: "", ref: "Negative (< 1:80)", type: "select", options: ["Negative (< 1:80)", "1:80", "1:160", "1:320", "1:640"] }, 
+            { key: "w_bh", name: "Salmonella paratyphi 'BH'", unit: "", ref: "Negative (< 1:80)", type: "select", options: ["Negative (< 1:80)", "1:80", "1:160", "1:320", "1:640"] } 
+        ],
+        'HBSAG': [ { key: "hbsag", name: "HBsAg (Australia Antigen)", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] } ],
+        'HIV': [ { key: "hiv", name: "HIV I & II", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] } ],
+        'HCV': [ { key: "hcv", name: "HCV", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] } ],
+        'VDRL': [ { key: "vdrl", name: "VDRL Test", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] } ],
+        'DENGU': [ 
+            { key: "den_ns1", name: "Dengue NS1 Antigen", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] },
+            { key: "den_igg", name: "Dengue IgG Antibody", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] },
+            { key: "den_igm", name: "Dengue IgM Antibody", unit: "", ref: "Non-Reactive", type: "select", options: ["Non-Reactive", "Reactive"] }
+        ],
+        'MALARIA': [ 
+            { key: "mal_pv", name: "Malaria Antigen - PV (Plasmodium Vivax)", unit: "", ref: "Negative", type: "select", options: ["Negative", "Positive"] },
+            { key: "mal_pf", name: "Malaria Antigen - PF (Plasmodium Falciparum)", unit: "", ref: "Negative", type: "select", options: ["Negative", "Positive"] }
+        ],
+
+        // 3. BIOCHEMISTRY
+        'RBS': [ { key: "rbs", name: "Random Blood Sugar (RBS)", unit: "mg/dL", ref: "70 - 140", min: 70, max: 140 } ],
+        'FBS_PPBS': [ { key: "fbs", name: "Fasting Blood Sugar (FBS)", unit: "mg/dL", ref: "70 - 110", min: 70, max: 110 }, { key: "ppbs", name: "Post Prandial Blood Sugar (PPBS)", unit: "mg/dL", ref: "Up to 140", min: 0, max: 140 } ],
+        'OGTT': [ 
+            { header: "ORAL GLUCOSE TOLERANCE TEST (OGTT)" },
+            { key: "ogtt_f", name: "Fasting (0 Hours)", unit: "mg/dL", ref: "70 - 110", min: 70, max: 110 },
+            { key: "ogtt_30m", name: "After 30 Mins (1/2 Hour)", unit: "mg/dL", ref: "Up to 200", min: 0, max: 200 },
+            { key: "ogtt_1hr", name: "After 1 Hour", unit: "mg/dL", ref: "Up to 200", min: 0, max: 200 },
+            { key: "ogtt_1_5hr", name: "After 1 1/2 Hours", unit: "mg/dL", ref: "Up to 140", min: 0, max: 140 },
+            { key: "ogtt_2hr", name: "After 2 Hours", unit: "mg/dL", ref: "Up to 140", min: 0, max: 140 }
+        ],
+        'UREA': [ { key: "urea", name: "Blood Urea", unit: "mg/dL", ref: "15 - 45", min: 15, max: 45 } ],
+        'CREATININE': [ { key: "creat", name: "Serum Creatinine", unit: "mg/dL", ref: "0.6 - 1.4", min: 0.6, max: 1.4 } ],
+        'URIC_ACID': [ { key: "uric", name: "Serum Uric Acid", unit: "mg/dL", ref: "2.6 - 7.2", min: 2.6, max: 7.2 } ],
+        'LFT_BILI': [ { key: "tot_bil", name: "Total Bilirubin", unit: "mg/dL", ref: "0.2 - 1.2", min: 0.2, max: 1.2 }, { key: "dir_bil", name: "Direct Bilirubin", unit: "mg/dL", ref: "0.0 - 0.3", min: 0.0, max: 0.3 }, { key: "ind_bil", name: "Indirect Bilirubin", unit: "mg/dL", ref: "0.1 - 0.9", min: 0.1, max: 0.9 } ],
+        'LFT': [ 
+            { key: "tot_bil", name: "Total Bilirubin", unit: "mg/dL", ref: "0.2 - 1.2", min: 0.2, max: 1.2 }, 
+            { key: "dir_bil", name: "Direct Bilirubin", unit: "mg/dL", ref: "0.0 - 0.3", min: 0.0, max: 0.3 }, 
+            { key: "ind_bil", name: "Indirect Bilirubin", unit: "mg/dL", ref: "0.1 - 0.9", min: 0.1, max: 0.9 }, 
+            { key: "sgot", name: "SGOT (AST)", unit: "U/L", ref: "Up to 35", min: 0, max: 35 }, 
+            { key: "sgpt", name: "SGPT (ALT)", unit: "U/L", ref: "Up to 40", min: 0, max: 40 }, 
+            { key: "alk", name: "Alkaline Phosphatase", unit: "U/L", ref: "40 - 129", min: 40, max: 129 }, 
+            { key: "prot", name: "Total Protein", unit: "g/dL", ref: "6.0 - 8.3", min: 6.0, max: 8.3 }, 
+            { key: "alb", name: "Serum Albumin", unit: "g/dL", ref: "3.5 - 5.0", min: 3.5, max: 5.0 } 
+        ],
+        'CRP': [ { key: "crp", name: "C-Reactive Protein (CRP)", unit: "mg/L", ref: "Up to 6.0", min: 0, max: 6.0 } ],
+
+        // 4. PATHOLOGY
+        'URINE_ROUTINE': [ 
+            { header: "PHYSICAL EXAMINATION" },
+            { key: "u_color", name: "Color", unit: "", ref: "Pale Yellow", type: "select", options: ["Pale Yellow", "Yellow", "Amber", "Colourless", "Reddish"] },
+            { key: "u_appear", name: "Appearance / Turbidity", unit: "", ref: "Clear", type: "select", options: ["Clear", "Hazy", "Turbid", "Cloudy"] },
+            { header: "CHEMICAL EXAMINATION" },
+            { key: "u_ph", name: "Reaction (pH)", unit: "", ref: "4.5 - 8.0" },
+            { key: "u_alb", name: "Protein (Albumin)", unit: "", ref: "Nil", type: "select", options: ["Nil", "Trace", "+", "++", "+++"] },
+            { key: "u_sugar", name: "Glucose (Sugar)", unit: "", ref: "Nil", type: "select", options: ["Nil", "Trace", "1+", "2+", "3+", "4+"] },
+            { key: "u_bile_s", name: "Bile Salts", unit: "", ref: "Negative", type: "select", options: ["Negative", "Positive"] },
+            { key: "u_bile_p", name: "Bile Pigments", unit: "", ref: "Negative", type: "select", options: ["Negative", "Positive"] },
+            { header: "MICROSCOPY" },
+            { key: "u_pus", name: "Pus Cells (Leucocytes)", unit: "/HPF", ref: "0 - 4" },
+            { key: "u_rbc", name: "Red Blood Cells (RBC)", unit: "/HPF", ref: "Nil" },
+            { key: "u_epi", name: "Epithelial Cells", unit: "/HPF", ref: "Occasional", type: "select", options: ["Nil", "Occasional", "Few", "Moderate", "Many"] },
+            { key: "u_casts", name: "Casts", unit: "", ref: "Nil" },
+            { key: "u_crys", name: "Crystals", unit: "", ref: "Nil" },
+            { key: "u_bac", name: "Bacteria", unit: "", ref: "Nil", type: "select", options: ["Nil", "Present", "Moderate", "Many"] },
+            { key: "u_sperm", name: "Spermatozoa", unit: "", ref: "Nil" },
+            { key: "u_yeast", name: "Yeast Cells", unit: "", ref: "Nil" }
+        ],
+        'URINE_SUGAR': [ { key: "u_sug_only", name: "Urine Sugar", unit: "", ref: "Nil", type: "select", options: ["Nil", "Trace", "1+", "2+", "3+", "4+"] } ],
+        'URINE_ALBUMIN': [ { key: "u_alb_only", name: "Urine Albumin", unit: "", ref: "Nil", type: "select", options: ["Nil", "Trace", "+", "++", "+++"] } ],
+        'SEMEN': [
+            { header: "PHYSICAL EXAMINATION" },
+            { key: "s_vol", name: "Volume", unit: "mL", ref: "1.5 - 5.0" },
+            { key: "s_color", name: "Color", unit: "", ref: "Greyish White" },
+            { key: "s_app", name: "Appearance", unit: "", ref: "Opalescent" },
+            { key: "s_liq", name: "Liquefaction Time", unit: "Mins", ref: "Within 30 Mins" },
+            { key: "s_ph", name: "Reaction (pH)", unit: "", ref: "7.2 - 8.0" },
+            { header: "MICROSCOPIC EXAMINATION" },
+            { key: "s_count", name: "Sperm Count", unit: "Million/mL", ref: "15 - 150" },
+            { key: "s_act_mot", name: "Active Progressive Motility", unit: "%", ref: ">= 32%" },
+            { key: "s_sl_mot", name: "Sluggish Motile", unit: "%", ref: "10 - 20%" },
+            { key: "s_immot", name: "Immotile Sperm", unit: "%", ref: "< 40%" },
+            { key: "s_morph", name: "Normal Morphology", unit: "%", ref: ">= 4%" },
+            { key: "s_pus", name: "Pus Cells", unit: "/HPF", ref: "0 - 5" },
+            { key: "s_rbc", name: "RBCs", unit: "/HPF", ref: "Nil" },
+            { key: "s_epi", name: "Epithelial Cells", unit: "/HPF", ref: "Occasional" }
+        ],
+        'UPT': [ { key: "upt", name: "Urine Pregnancy Test", unit: "", ref: "Negative", type: "select", options: ["Negative", "Positive"] } ],
+        'URINE_HCG': [ { key: "u_hcg", name: "Urine for Beta HCG hormone test", unit: "", ref: "Negative", type: "select", options: ["Negative", "Positive"] } ],
+
+        // 5. OUT-LAB
+        'HBA1C': [ { key: "hba1c", name: "Glycated Hemoglobin (HbA1c)", unit: "%", ref: "Normal: < 5.7", min: 0, max: 5.7 }, { key: "eag", name: "Estimated Average Glucose (eAG)", unit: "mg/dL", ref: "90 - 120", min: 90, max: 120 } ],
+        'THYROID': [ { key: "t3", name: "T3", unit: "ng/dL", ref: "80 - 200", min: 80, max: 200 }, { key: "t4", name: "T4", unit: "µg/dL", ref: "5.1 - 14.1", min: 5.1, max: 14.1 }, { key: "tsh", name: "TSH", unit: "µIU/mL", ref: "0.3 - 5.5", min: 0.3, max: 5.5 } ],
+        'LIPID': [ { key: "chol", name: "Total Cholesterol", unit: "mg/dL", ref: "< 200", min: 0, max: 200 }, { key: "trig", name: "Triglycerides", unit: "mg/dL", ref: "< 150", min: 0, max: 150 }, { key: "hdl", name: "HDL", unit: "mg/dL", ref: "40 - 60", min: 40, max: 60 }, { key: "ldl", name: "LDL", unit: "mg/dL", ref: "< 100", min: 0, max: 100 } ]
+    };
+
+    const testNamesMap = {
+        'CBC': 'Complete Blood Count (CBC)', 'HB': 'Hemoglobin (Hb%)', 'ESR': 'Erythrocyte Sedimentation Rate (ESR)',
+        'AEC': 'AEC', 'BT_CT': 'BT & CT', 'BLOOD_GROUP': 'Blood Group & Rh Typing', 'RBS': 'Random Blood Sugar (RBS)',
+        'FBS_PPBS': 'FBS, PPBS', 'UREA': 'Blood Urea', 'CREATININE': 'Serum Creatinine', 'URIC_ACID': 'Serum Uric Acid',
+        'LFT_BILI': 'Bilirubin - Total / Direct / Indirect', 'LFT': 'Liver Function Test (LFT)', 'CRP': 'CRP',
+        'OGTT': 'OGTT', 'URINE_ROUTINE': 'Routine Urine Exam (R.U.E)', 'URINE_SUGAR': 'Urine Sugar',
+        'URINE_ALBUMIN': 'Urine Albumin', 'UPT': 'Urine Pregnancy Test', 'URINE_HCG': 'Urine Beta HCG', 'RA_FACTOR': 'RA Factor',
+        'WIDAL': 'Widal Test', 'DENGU': 'Dengue NS1, IgG / IgM', 'MALARIA': 'Malaria Antigen (PV / PF)',
+        'HBSAG': 'HBsAg', 'HIV': 'HIV I & II', 'HCV': 'HCV', 'VDRL': 'VDRL', 'HBA1C': 'HbA1c',
+        'THYROID': 'Thyroid Profile', 'LIPID': 'Lipid Profile', 'SEMEN': 'Semen Analysis'
+    };
+
+    const testDeptLookup = {
+        'CBC': 'HAEMATOLOGY', 'HB': 'HAEMATOLOGY', 'ESR': 'HAEMATOLOGY', 'AEC': 'HAEMATOLOGY', 'BT_CT': 'HAEMATOLOGY', 'BLOOD_GROUP': 'HAEMATOLOGY',
+        'RA_FACTOR': 'SEROLOGY', 'WIDAL': 'SEROLOGY', 'HBSAG': 'SEROLOGY', 'HIV': 'SEROLOGY', 'HCV': 'SEROLOGY', 'VDRL': 'SEROLOGY', 'DENGU': 'SEROLOGY', 'MALARIA': 'SEROLOGY',
+        'RBS': 'BIOCHEMISTRY', 'FBS_PPBS': 'BIOCHEMISTRY', 'OGTT': 'BIOCHEMISTRY', 'UREA': 'BIOCHEMISTRY', 'CREATININE': 'BIOCHEMISTRY', 'URIC_ACID': 'BIOCHEMISTRY', 'LFT_BILI': 'BIOCHEMISTRY', 'LFT': 'BIOCHEMISTRY', 'CRP': 'BIOCHEMISTRY',
+        'URINE_ROUTINE': 'PATHOLOGY', 'URINE_SUGAR': 'PATHOLOGY', 'URINE_ALBUMIN': 'PATHOLOGY', 'SEMEN': 'PATHOLOGY', 'UPT': 'PATHOLOGY', 'URINE_HCG': 'PATHOLOGY',
+        'HBA1C': 'OUT-LAB', 'THYROID': 'OUT-LAB', 'LIPID': 'OUT-LAB'
+    };
+
+    function getDeptRank(test) {
+        let code = (test.code || '').toUpperCase();
+        let dept = testDeptLookup[code];
+        if (!dept) {
+            let n = (test.name || '').toUpperCase();
+            if (n.includes('CBC') || n.includes('HB') || n.includes('ESR') || n.includes('BLOOD GROUP')) dept = 'HAEMATOLOGY';
+            else if (n.includes('WIDAL') || n.includes('DENGU') || n.includes('MALARIA') || n.includes('HIV') || n.includes('HBSAG') || n.includes('HCV') || n.includes('VDRL') || n.includes('RA')) dept = 'SEROLOGY';
+            else if (n.includes('SUGAR') || n.includes('RBS') || n.includes('FBS') || n.includes('UREA') || n.includes('CREATININE') || n.includes('LFT') || n.includes('BILIRUBIN') || n.includes('CRP')) dept = 'BIOCHEMISTRY';
+            else if (n.includes('URINE') || n.includes('SEMEN') || n.includes('UPT')) dept = 'PATHOLOGY';
+            else dept = 'OUT-LAB';
+        }
+        let idx = deptOrderList.indexOf(dept);
+        return idx === -1 ? 99 : idx;
+    }
+
+    function getCurrentFormattedDateTime() {
+        const nowObj = new Date();
+        const dd = String(nowObj.getDate()).padStart(2, '0');
+        const mm = String(nowObj.getMonth() + 1).padStart(2, '0');
+        const yyyy = nowObj.getFullYear();
+        const timeNow = nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `${dd}/${mm}/${yyyy}, ${timeNow}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadReportQueue();
+        let currentPatient = JSON.parse(localStorage.getItem('currentPatient'));
+        if(currentPatient) {
+            renderResultForm(currentPatient);
+        }
+    });
+
+    function loadReportQueue() {
+        let patients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let tbody = document.getElementById('queueTableBody');
+        tbody.innerHTML = '';
+        
+        let pendingPatients = patients.filter(p => !p.results || Object.keys(p.results).length === 0);
+        document.getElementById('queueCountBadge').innerText = pendingPatients.length;
+
+        if(pendingPatients.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No pending patients in queue.</td></tr>`;
+            return;
+        }
+
+        pendingPatients.slice().reverse().forEach((p) => {
+            let sortedTests = Array.isArray(p.tests) ? [...p.tests].sort((a, b) => getDeptRank(a) - getDeptRank(b)) : [];
+            let testNames = sortedTests.length > 0 ? sortedTests.map(t => t.name).join(', ') : 'General';
+            tbody.innerHTML += `
+                <tr class="queue-row" onclick='selectPatientForReport(${JSON.stringify(p)})'>
+                    <td class="fw-bold text-primary">${p.patientId}</td>
+                    <td class="fw-semibold text-uppercase">${p.name}</td>
+                    <td>${p.age} Yrs / ${p.gender}</td>
+                    <td>${p.doctor}</td>
+                    <td><small class="text-muted">${testNames}</small></td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold"><i class="fa-solid fa-pen-to-square me-1"></i> Enter Report</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function selectPatientForReport(patient) {
+        localStorage.setItem('currentPatient', JSON.stringify(patient));
+        renderResultForm(patient);
+    }
+
+    function renderResultForm(patient) {
+        document.getElementById('resultEntryCard').style.display = 'block';
+        document.getElementById('repName').innerText = patient.name || '--';
+        document.getElementById('repAgeGender').innerText = (patient.age || '32') + ' Yrs / ' + (patient.gender || 'Male');
+        document.getElementById('repPhone').innerText = patient.phone || 'N/A';
+        document.getElementById('repId').innerText = patient.patientId || 'SD-638';
+        document.getElementById('repDate').innerText = patient.date || new Date().toLocaleString();
+
+        const container = document.getElementById('reportSectionsContainer');
+        container.innerHTML = '';
+
+        if(!patient.tests || patient.tests.length === 0) {
+            container.innerHTML = `<div class="alert alert-warning">No tests assigned for this patient.</div>`;
+            return;
+        }
+
+        let orderedTests = [...patient.tests].sort((a, b) => getDeptRank(a) - getDeptRank(b));
+
+        orderedTests.forEach((test, tIdx) => {
+            let code = test.code;
+            if (!code || !testTemplates[code]) {
+                if (test.name && test.name.toUpperCase().includes('CBC')) code = 'CBC';
+                else if (test.name && test.name.toUpperCase().includes('SUGAR')) code = 'RBS';
+                else if (test.name && test.name.toUpperCase().includes('URINE')) code = 'URINE_ROUTINE';
+                else if (test.name && test.name.toUpperCase().includes('THYROID')) code = 'THYROID';
+                else if (test.name && test.name.toUpperCase().includes('LIPID')) code = 'LIPID';
+                else code = 'CBC';
+            }
+
+            const parameters = testTemplates[code] || [{ key: "gen", name: test.name, unit: "", ref: "Normal" }];
+            let rowsHtml = '';
+
+            parameters.forEach((p, pIdx) => {
+                if(p.header) {
+                    rowsHtml += `<tr><td colspan="5" class="fw-bold bg-light text-uppercase text-secondary px-3 py-2">${p.header}</td></tr>`;
+                    return;
+                }
+
+                let savedVal = '';
+                let savedFlag = '';
+                
+                if (patient.results && patient.results[code]) {
+                    if (patient.results[code][p.name]) {
+                        savedVal = patient.results[code][p.name].val || '';
+                        savedFlag = patient.results[code][p.name].flag || '';
+                    } else if (patient.results[code][p.key]) {
+                        savedVal = patient.results[code][p.key].val || '';
+                        savedFlag = patient.results[code][p.key].flag || '';
+                    }
+                }
+                
+                let uniqueValId = `val_${code}_${p.key}`;
+                let uniqueFlagId = `flag_${code}_${p.key}`;
+
+                let isNumericOnlyTest = (code === 'RBS' || code === 'FBS_PPBS' || code === 'AEC' || code === 'CRP' || code === 'RA_FACTOR' || code === 'OGTT' || code === 'UREA' || code === 'CREATININE' || code === 'URIC_ACID' || code === 'HBA1C' || code === 'THYROID' || code === 'LIPID' || code === 'CBC');
+
+                let inputFieldHtml = '';
+                
+                if (p.type === 'select' && p.options) {
+                    let optionsHtml = p.options.map(opt => `<option value="${opt}" ${savedVal === opt ? 'selected' : ''}>${opt}</option>`).join('');
+                    inputFieldHtml = `
+                        <select class="form-select form-select-sm fw-bold text-primary shadow-none report-val-input" id="${uniqueValId}" onchange="saveValues()">
+                            <option value="">-- Select --</option>
+                            ${optionsHtml}
+                        </select>
+                    `;
+                } else if (isNumericOnlyTest) {
+                    inputFieldHtml = `
+                        <input type="number" step="any" class="form-control form-control-sm fw-bold text-primary shadow-none report-val-input" placeholder="Value" id="${uniqueValId}" value="${savedVal}" oninput="executeCalculations('${code}', '${p.key}')" onkeydown="handleInputTab(event, this)">
+                    `;
+                } else {
+                    inputFieldHtml = `
+                        <input type="text" class="form-control form-control-sm fw-bold text-primary shadow-none report-val-input" placeholder="Value" id="${uniqueValId}" value="${savedVal}" oninput="saveValues()" onkeydown="handleInputTab(event, this)">
+                    `;
+                }
+
+                rowsHtml += `
+                    <tr>
+                        <td class="text-center" style="width: 50px;"><input class="form-check-input shadow-none" type="checkbox" checked id="print_chk_${tIdx}_${pIdx}"></td>
+                        <td class="fw-semibold" style="width: 260px;">${p.name}</td>
+                        <td style="width: 370px;">
+                            <div class="input-group input-group-sm">
+                                ${inputFieldHtml}
+                                <select class="form-select text-danger text-center px-1 shadow-none report-flag-select" style="max-width: 95px;" id="${uniqueFlagId}" onchange="saveValues()">
+                                    <option value="" ${savedFlag===''?'selected':''}>- (Normal)</option>
+                                    <option value="L" ${savedFlag==='L'?'selected':''}>L (Low)</option>
+                                    <option value="H" ${savedFlag==='H'?'selected':''}>H (High)</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td style="width: 110px;" class="text-muted">${p.unit || ''}</td>
+                        <td class="text-muted small">${p.ref}</td>
+                    </tr>
+                `;
+            });
+
+            container.innerHTML += `
+                <div class="mb-4">
+                    <div class="section-header fw-bold text-primary mb-2"><span><i class="fa-solid fa-flask me-2"></i> ${test.name}</span></div>
+                    <div class="table-responsive border rounded bg-white">
+                        <table class="table-clean align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">PRINT</th>
+                                    <th>INVESTIGATION / PARAMETER</th>
+                                    <th>OBSERVED VALUE & L/H FLAG</th>
+                                    <th>UNIT</th>
+                                    <th>BIOLOGICAL REF. INTERVAL</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        });
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+    }
+
+    function syncPatientBillingAndSave(patient) {
+        let gross = (patient.tests || []).reduce((sum, t) => sum + (parseFloat(t.price) || 0), 0);
+        let discount = parseFloat(patient.discount) || 0;
+        let net = gross - discount;
+        if (net < 0) net = 0;
+
+        let paid = parseFloat(patient.paidAmount) || 0;
+        let due = net - paid;
+        if (due < 0) due = 0;
+
+        patient.grossAmount = gross;
+        patient.netAmount = net;
+        patient.balanceDue = due;
+
+        localStorage.setItem('currentPatient', JSON.stringify(patient));
+
+        let allPatients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let index = allPatients.findIndex(p => p.patientId === patient.patientId);
+        if (index !== -1) {
+            allPatients[index] = patient;
+            localStorage.setItem('swarnaPatientsList', JSON.stringify(allPatients));
+        }
+
+        renderManageTestsModalContent(patient);
+        renderResultForm(patient);
+        loadReportQueue();
+    }
+
+    function openManageTestsModal() {
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if (!patient) {
+            alert('దయచేసి ముందుగా ఒక పేషెంట్‌ని సెలెక్ట్ చేయండి!');
+            return;
+        }
+        renderManageTestsModalContent(patient);
+        let modal = new bootstrap.Modal(document.getElementById('manageTestsModal'));
+        modal.show();
+    }
+
+    function renderManageTestsModalContent(patient) {
+        let tbody = document.getElementById('assignedTestsManageBody');
+        let selectEl = document.getElementById('addTestSelect');
+        if (!tbody || !selectEl) return;
+
+        let tests = patient.tests || [];
+        tbody.innerHTML = '';
+
+        if (tests.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-2">No tests assigned.</td></tr>`;
+        } else {
+            tests.forEach((t, idx) => {
+                let price = parseFloat(t.price) || 0;
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-semibold">${t.name}</td>
+                        <td><span class="badge bg-light text-dark border">${t.code}</span></td>
+                        <td class="text-end fw-bold text-primary">₹${price}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="removeTestFromPatient(${idx})" title="Remove Wrong Test">
+                                <i class="fa-solid fa-trash me-1"></i> Remove
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        selectEl.innerHTML = `<option value="">-- Select Test to Add --</option>`;
+        Object.keys(testNamesMap).forEach(code => {
+            let pVal = catalogPricesMap[code] || 100;
+            selectEl.innerHTML += `<option value="${code}">${testNamesMap[code]} (${code}) - ₹${pVal}</option>`;
+        });
+
+        let gross = tests.reduce((sum, t) => sum + (parseFloat(t.price) || 0), 0);
+        let discount = parseFloat(patient.discount) || 0;
+        let net = Math.max(0, gross - discount);
+        let paid = parseFloat(patient.paidAmount) || 0;
+        let due = Math.max(0, net - paid);
+
+        document.getElementById('modalGrossAmt').innerText = '₹' + gross;
+        document.getElementById('modalNetAmt').innerText = '₹' + net;
+        document.getElementById('modalDueAmt').innerText = '₹' + due;
+    }
+
+    function removeTestFromPatient(indexToRemove) {
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if (!patient || !Array.isArray(patient.tests)) return;
+
+        if (patient.tests.length <= 1) {
+            alert('కనీసం ఒక టెస్ట్ అయినా ఉండాలి! బదులుగా సరైన టెస్ట్ యాడ్ చేసి దీన్ని రిమూవ్ చేయండి.');
+            return;
+        }
+
+        let removedTest = patient.tests[indexToRemove];
+        if (!confirm(`"${removedTest.name}" టెస్ట్‌ని ఈ పేషెంట్ రికార్డ్ నుండి తొలగించాలా?`)) {
+            return;
+        }
+
+        patient.tests.splice(indexToRemove, 1);
+        if (patient.results && removedTest.code && patient.results[removedTest.code]) {
+            delete patient.results[removedTest.code];
+        }
+
+        syncPatientBillingAndSave(patient);
+    }
+
+    function addSelectedTestToPatient() {
+        let codeUpper = document.getElementById('addTestSelect').value;
+        if (!codeUpper) {
+            alert('దయచేసి యాడ్ చేయడానికి ఒక టెస్ట్ సెలెక్ట్ చేయండి!');
+            return;
+        }
+
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if (!patient) return;
+
+        if (!patient.tests) patient.tests = [];
+        if (patient.tests.some(t => t.code === codeUpper)) {
+            alert('ఈ టెస్ట్ ఇప్పటికే ఈ పేషెంట్‌కి యాడ్ అయి ఉంది!');
+            return;
+        }
+
+        let tName = testNamesMap[codeUpper] || codeUpper;
+        let tPrice = catalogPricesMap[codeUpper] || 100;
+
+        patient.tests.push({ code: codeUpper, name: tName, price: tPrice });
+        syncPatientBillingAndSave(patient);
+    }
+
+    function handleInputTab(event, el) {
+        if (event.key === 'Tab' || event.key === 'Enter') {
+            event.preventDefault();
+            let allInputs = document.querySelectorAll('.report-val-input');
+            let currentIndex = Array.from(allInputs).indexOf(el);
+            if (currentIndex !== -1 && currentIndex + 1 < allInputs.length) {
+                allInputs[currentIndex + 1].focus();
+                if(allInputs[currentIndex + 1].select) allInputs[currentIndex + 1].select();
+            }
+        }
+    }
+
+    function executeCalculations(code, changedKey) {
+        let templatesList = testTemplates[code];
+        if (templatesList) {
+            let paramObj = templatesList.find(p => p.key === changedKey);
+            if (paramObj && paramObj.min !== undefined && paramObj.max !== undefined) {
+                let valInput = document.getElementById(`val_${code}_${changedKey}`);
+                let flagSelect = document.getElementById(`flag_${code}_${changedKey}`);
+                if (valInput && flagSelect) {
+                    let numVal = parseFloat(valInput.value);
+                    if (!isNaN(numVal)) {
+                        if (numVal < paramObj.min) flagSelect.value = "L";
+                        else if (numVal > paramObj.max) flagSelect.value = "H";
+                        else flagSelect.value = "";
+                    } else {
+                        flagSelect.value = "";
+                    }
+                }
+            }
+
+            if (code === 'CBC') {
+                let neutEl = document.getElementById(`val_CBC_neut`);
+                let lympEl = document.getElementById(`val_CBC_lymp`);
+                let eosiEl = document.getElementById(`val_CBC_eosi`);
+                let basoEl = document.getElementById(`val_CBC_baso`);
+                let monoEl = document.getElementById(`val_CBC_mono`);
+                
+                let hbEl = document.getElementById(`val_CBC_hb`);
+                let rbcEl = document.getElementById(`val_CBC_rbc`);
+                let pcvEl = document.getElementById(`val_CBC_pcv`);
+                
+                let mcvEl = document.getElementById(`val_CBC_mcv`);
+                let mchEl = document.getElementById(`val_CBC_mch`);
+                let mchcEl = document.getElementById(`val_CBC_mchc`);
+
+                if (neutEl && lympEl && eosiEl && basoEl && monoEl) {
+                    let n = parseFloat(neutEl.value) || 0;
+                    let l = parseFloat(lympEl.value) || 0;
+                    let e = parseFloat(eosiEl.value) || 0;
+                    let b = parseFloat(basoEl.value) || 0;
+                    let calculatedMono = 100 - (n + l + e + b);
+                    if (calculatedMono >= 0 && calculatedMono <= 100) {
+                        monoEl.value = Math.round(calculatedMono);
+                    }
+                }
+
+                if (pcvEl && rbcEl && mcvEl) {
+                    let pcvVal = parseFloat(pcvEl.value);
+                    let rbcVal = parseFloat(rbcEl.value);
+                    if (!isNaN(pcvVal) && !isNaN(rbcVal) && rbcVal > 0) {
+                        let mcvVal = (pcvVal * 10) / rbcVal;
+                        mcvEl.value = mcvVal.toFixed(1);
+                    }
+                }
+
+                if (hbEl && rbcEl && mchEl) {
+                    let hbVal = parseFloat(hbEl.value);
+                    let rbcVal = parseFloat(rbEl.value);
+                    if (!isNaN(hbVal) && !isNaN(rbcVal) && rbcVal > 0) {
+                        let mchVal = (hbVal * 10) / rbcVal;
+                        mchEl.value = mchVal.toFixed(1);
+                    }
+                }
+
+                if (hbEl && pcvEl && mchcEl) {
+                    let hbVal = parseFloat(hbEl.value);
+                    let pcvVal = parseFloat(pcvEl.value);
+                    if (!isNaN(hbVal) && !isNaN(pcvVal) && pcvVal > 0) {
+                        let mchcVal = (hbVal * 100) / pcvVal;
+                        mchcEl.value = mchcVal.toFixed(1);
+                    }
+                }
+            }
+        }
+        saveValues();
+    }
+
+    function saveValues() {
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if(!patient) return;
+
+        if(!patient.results) patient.results = {};
+        patient.reportedAt = getCurrentFormattedDateTime();
+
+        patient.tests.forEach((test) => {
+            let code = test.code;
+            if (!code || !testTemplates[code]) {
+                if (test.name && test.name.toUpperCase().includes('CBC')) code = 'CBC';
+                else if (test.name && test.name.toUpperCase().includes('SUGAR')) code = 'RBS';
+                else if (test.name && test.name.toUpperCase().includes('URINE')) code = 'URINE_ROUTINE';
+                else if (test.name && test.name.toUpperCase().includes('THYROID')) code = 'THYROID';
+                else if (test.name && test.name.toUpperCase().includes('LIPID')) code = 'LIPID';
+                else code = 'CBC';
+            }
+
+            const parameters = testTemplates[code] || [];
+            if(!patient.results[code]) patient.results[code] = {};
+
+            parameters.forEach((p) => {
+                if(p.header) return;
+                let uniqueValId = `val_${code}_${p.key}`;
+                let uniqueFlagId = `flag_${code}_${p.key}`;
+
+                const valEl = document.getElementById(uniqueValId);
+                const flagEl = document.getElementById(uniqueFlagId);
+
+                let valText = valEl ? valEl.value : '';
+                let flagText = flagEl ? flagEl.value : '';
+
+                patient.results[code][p.name] = { val: valText, flag: flagText };
+                patient.results[code][p.key] = { val: valText, flag: flagText };
+            });
+        });
+
+        localStorage.setItem('currentPatient', JSON.stringify(patient));
+        
+        let allPatients = JSON.parse(localStorage.getItem('swarnaPatientsList')) || [];
+        let index = allPatients.findIndex(p => p.patientId === patient.patientId);
+        if(index !== -1) {
+            allPatients[index] = patient;
+            localStorage.setItem('swarnaPatientsList', JSON.stringify(allPatients));
+        }
+    }
+
+    function sendPatientWhatsApp() {
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if(!patient) { alert('దయచేసి ముందుగా ఒక పేషెంట్‌ని సెలెక్ట్ చేయండి!'); return; }
+        
+        let phone = patient.phone || '9603763369';
+        let cleanPhone = phone.replace(/\D/g, '');
+        if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+
+        let message = `నమస్కారం ${patient.name || 'Patient'} గారు,\n\n` +
+                    `🏥 *స్వర్ణ డయాగ్నోస్టిక్స్ (Swarna Diagnostics, Manuguru)* లో మీ మెడికల్ ల్యాబ్ రిపోర్ట్ సిద్ధమైంది.\n\n` +
+                    `- పేషెంట్ ID: *${patient.patientId || 'SD-000'}*\n` +
+                    `- తేదీ: ${patient.date || new Date().toLocaleString()}\n` +
+                    `- రిఫర్ చేసిన డాక్టర్: ${patient.doctor || 'Self'}\n\n` +
+                    `📲 మీ రిపోర్ట్ ఆన్‌లైన్ డౌన్‌లోడ్ లింక్:\n` +
+                    `https://swarnadiagnostics.web.app/r/${patient.patientId || 'SD'}\n\n` +
+                    `📍 ల్యాబ్ చిరునామా: శ్రావ్య నర్సింగ్ హోమ్ ఎదురుగా, మణుగూరు.\n` +
+                    `📞 ఫోన్: 9603763369`;
+
+        let url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+    }
+
+    function goToPrint() {
+        saveValues();
+        let patient = JSON.parse(localStorage.getItem('currentPatient'));
+        if(patient) {
+            localStorage.setItem('swarnaCurrentPrintId', patient.patientId);
+        }
+        window.location.href = 'print.html';
+    }
+</script>
+</body>
+</html>
