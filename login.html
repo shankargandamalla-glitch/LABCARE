@@ -3,263 +3,538 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Swarna Diagnostics - Staff & Admin Login</title>
+    <title>Swarna LIS - Login</title>
+    <link rel="manifest" href="manifest.json">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        * { box-sizing: border-box; }
         body {
-            background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%);
-            font-family: 'Segoe UI', sans-serif;
-            color: #0f172a;
-            min-height: 100vh;
             margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0b4f9c 0%, #1d70c8 50%, #38bdf8 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 18px;
+            color: #0f172a;
         }
-        .login-shell {
+
+        .swarna-window {
             width: 100%;
-            max-width: 980px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            max-width: 520px;
+            background: #e0f2fe;
+            border-radius: 18px;
             overflow: hidden;
+            box-shadow: 0 22px 55px rgba(2, 30, 70, 0.42);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            position: relative;
         }
-        .brand-panel {
-            background: #0f172a;
-            color: #ffffff;
-            padding: 28px 24px;
-            height: 100%;
+
+        /* Subtle window top bar */
+        .window-topbar {
+            background: linear-gradient(90deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 8px 16px;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: space-between;
+            border-bottom: 1px solid #cbd5e1;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #0f172a;
         }
-        .brand-badge {
-            display: inline-flex;
+        .window-topbar-left {
+            display: flex;
             align-items: center;
             gap: 8px;
-            background: rgba(2, 132, 199, 0.25);
-            color: #7dd3fc;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            width: fit-content;
         }
-        .form-panel {
-            padding: 28px 26px;
-        }
-        .table-clean th {
+        .mini-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #003b8e, #0284c7);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             font-size: 0.75rem;
+            border: 1px solid #f5b700;
+        }
+        .session-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+        }
+
+        /* Main Hero Area */
+        .hero-body {
+            position: relative;
+            background:
+                radial-gradient(circle at 12% 38%, rgba(14, 165, 233, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 88% 35%, rgba(56, 189, 248, 0.22) 0%, transparent 40%),
+                linear-gradient(160deg, #bae6fd 0%, #e0f2fe 45%, #f8fafc 100%);
+            padding: 22px 26px 18px;
+            overflow: hidden;
+        }
+
+        /* Decorative DNA & lab icons in background */
+        .bg-deco-dna {
+            position: absolute;
+            left: -14px;
+            top: 32%;
+            font-size: 6.8rem;
+            color: rgba(2, 132, 199, 0.14);
+            transform: rotate(-18deg);
+            pointer-events: none;
+        }
+        .bg-deco-tubes {
+            position: absolute;
+            right: -6px;
+            top: 18%;
+            font-size: 5.5rem;
+            color: rgba(3, 105, 161, 0.12);
+            transform: rotate(12deg);
+            pointer-events: none;
+        }
+
+        /* Logo Block */
+        .brand-logo-wrap {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .brand-svg-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .logo-emblem {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 2.5px solid #f5b700;
+            box-shadow: 0 6px 16px rgba(0, 51, 128, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .logo-emblem img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .brand-title {
+            font-size: 2.15rem;
+            font-weight: 900;
+            line-height: 1;
+            color: #002e7a;
+            letter-spacing: -0.5px;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.9);
+            text-align: left;
+        }
+        .brand-lis-pill {
+            display: inline-block;
+            margin-top: 3px;
+            background: linear-gradient(180deg, #0047ab 0%, #002b6b 100%);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.05rem;
+            letter-spacing: 3px;
+            padding: 2px 24px;
+            border-radius: 999px;
+            border: 2px solid #f5b700;
+            box-shadow: 0 4px 10px rgba(0, 43, 107, 0.25);
+        }
+        .brand-subtitle {
+            font-size: 0.92rem;
+            font-weight: 700;
+            font-style: italic;
+            color: #002e7a;
+            margin-top: 8px;
+            margin-bottom: 0;
+        }
+
+        /* Glass Login Card */
+        .login-card {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.80);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 10px 26px rgba(2, 56, 120, 0.12);
+        }
+
+        /* Mode Tabs */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background: #e0f2fe;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+        .mode-tabs button {
+            border: none;
+            background: transparent;
+            color: #0369a1;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 6px 4px;
+            border-radius: 7px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .mode-tabs button.active {
+            background: linear-gradient(180deg, #0052cc 0%, #003580 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 53, 128, 0.28);
+        }
+
+        /* Custom Inputs with Icons */
+        .input-icon-group {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .input-icon-group .lead-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #003580;
+            font-size: 1rem;
+            z-index: 3;
+        }
+        .input-icon-group .eye-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #475569;
+            padding: 4px;
+            cursor: pointer;
+            z-index: 3;
+        }
+        .swarna-input {
+            width: 100%;
+            height: 46px;
+            padding: 8px 40px 8px 42px;
+            border-radius: 11px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fbff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .swarna-input:focus {
+            border-color: #0284c7;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+        }
+
+        .btn-swarna-login {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(180deg, #0066e0 0%, #003580 100%);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 18px rgba(0, 53, 128, 0.32);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-swarna-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(0, 53, 128, 0.38);
+            color: #ffffff;
+        }
+
+        .tagline-bar {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-style: italic;
+            color: #003075;
+            margin: 14px 0 6px;
+        }
+        .tagline-bar::before,
+        .tagline-bar::after {
+            content: "";
+            display: inline-block;
+            width: 34px;
+            height: 1.5px;
+            background: #0284c7;
+            vertical-align: middle;
+            margin: 0 8px;
+            opacity: 0.55;
+        }
+
+        /* Curved Gold & Navy Footer Wave */
+        .wave-wrap {
+            position: relative;
+            background: #002b6b;
+            color: #ffffff;
+            padding-top: 26px;
+        }
+        .wave-svg {
+            position: absolute;
+            top: -22px;
+            left: 0;
+            width: 100%;
+            height: 28px;
+            display: block;
+        }
+        .footer-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 8px 14px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        .footer-sep {
+            opacity: 0.45;
+        }
+
+        .table-clean th {
+            font-size: 0.7rem;
             text-transform: uppercase;
             background: #e2e8f0;
             color: #334155;
         }
         .table-clean td {
-            font-size: 0.83rem;
+            font-size: 0.78rem;
             vertical-align: middle;
+        }
+
+        .quick-session-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.76rem;
+            gap: 8px;
+            flex-wrap: wrap;
         }
     </style>
 </head>
 <body>
 
-<div class="login-shell">
-    <div class="row g-0">
-        <!-- Left Brand Info -->
-        <div class="col-lg-4">
-            <div class="brand-panel">
+<div class="swarna-window">
+    <!-- Top Bar -->
+    <div class="window-topbar">
+        <div class="window-topbar-left">
+            <span class="mini-badge"><i class="fa-solid fa-flask"></i></span>
+            <span>Swarna LIS</span>
+        </div>
+        <span class="session-pill" id="currentSessionText">Not Logged In</span>
+    </div>
+
+    <!-- Main Body -->
+    <div class="hero-body">
+        <i class="fa-solid fa-dna bg-deco-dna"></i>
+        <i class="fa-solid fa-vials bg-deco-tubes"></i>
+
+        <!-- Logo & Heading -->
+        <div class="brand-logo-wrap">
+            <div class="brand-svg-box">
+                <div class="logo-emblem">
+                    <img src="icon.png" alt="Swarna LIS" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-microscope fa-xl text-primary\'></i>';">
+                </div>
                 <div>
-                    <div class="brand-badge mb-3">
-                        <i class="fa-solid fa-shield-halved"></i> SWARNA LIS ACCESS
-                    </div>
-                    <h4 class="fw-bold mb-2">Swarna Diagnostics</h4>
-                    <p class="small text-light opacity-75 mb-4">
-                        Admin &amp; Staff Login portal. Staff IDs and passwords are issued exclusively by Admin.
-                    </p>
-                    <div class="small mb-2"><i class="fa-solid fa-location-dot text-info me-2"></i>Opp. Sravya Nursing Home, Bandarugudem, Manuguru</div>
-                    <div class="small"><i class="fa-solid fa-phone text-info me-2"></i>9603763369</div>
+                    <div class="brand-title">Swarna</div>
+                    <div class="brand-lis-pill">LIS</div>
+                </div>
+            </div>
+            <p class="brand-subtitle">Smart Laboratory Management</p>
+        </div>
+
+        <!-- Login Form Card -->
+        <div class="login-card">
+            <!-- Mode Tabs -->
+            <div class="mode-tabs" role="tablist">
+                <button type="button" class="active" data-bs-toggle="pill" data-bs-target="#tabStaffLogin">Staff</button>
+                <button type="button" data-bs-toggle="pill" data-bs-target="#tabAdminLogin">Admin</button>
+                <button type="button" data-bs-toggle="pill" data-bs-target="#tabChangePassword">Password</button>
+                <button type="button" data-bs-toggle="pill" data-bs-target="#tabAdminConsole">Setup</button>
+            </div>
+
+            <div class="tab-content">
+                <!-- 1. Staff Login -->
+                <div class="tab-pane fade show active" id="tabStaffLogin">
+                    <form onsubmit="handleStaffLogin(event)">
+                        <div class="input-icon-group">
+                            <i class="fa-solid fa-user lead-icon"></i>
+                            <input type="text" class="swarna-input text-uppercase" id="loginStaffId" placeholder="Staff ID (e.g. STF001)" required>
+                        </div>
+                        <div class="input-icon-group">
+                            <i class="fa-solid fa-lock lead-icon"></i>
+                            <input type="password" class="swarna-input" id="loginStaffPassword" placeholder="Password" required>
+                            <button type="button" class="eye-btn" onclick="togglePass('loginStaffPassword', this)" aria-label="Show password">
+                                <i class="fa-regular fa-eye-slash"></i>
+                            </button>
+                        </div>
+                        <div class="alert alert-danger py-2 small d-none" id="loginErrorBox"></div>
+                        <button type="submit" class="btn-swarna-login">
+                            <i class="fa-solid fa-right-to-bracket"></i> Login
+                        </button>
+                    </form>
                 </div>
 
-                <div class="mt-4 pt-3 border-top border-secondary small text-light opacity-75">
-                    <div><strong>Active Session:</strong> <span id="currentSessionText">Not Logged In</span></div>
-                    <div class="mt-2 d-flex gap-2 flex-wrap">
-                        <button type="button" class="btn btn-outline-light btn-sm fw-bold" id="goDashboardBtn" onclick="goToDashboardIfLoggedIn()">
-                            <i class="fa-solid fa-lock me-1" id="dashLockIcon"></i> Go to Dashboard
+                <!-- 2. Admin Login -->
+                <div class="tab-pane fade" id="tabAdminLogin">
+                    <form onsubmit="handleAdminLogin(event)">
+                        <div class="input-icon-group">
+                            <i class="fa-solid fa-user-shield lead-icon"></i>
+                            <input type="text" class="swarna-input text-uppercase" id="loginAdminId" value="ADMIN01" placeholder="Admin ID" required>
+                        </div>
+                        <div class="input-icon-group">
+                            <i class="fa-solid fa-lock lead-icon"></i>
+                            <input type="password" class="swarna-input" id="loginAdminPassword" placeholder="Admin Password" required>
+                            <button type="button" class="eye-btn" onclick="togglePass('loginAdminPassword', this)" aria-label="Show password">
+                                <i class="fa-regular fa-eye-slash"></i>
+                            </button>
+                        </div>
+                        <div class="alert alert-danger py-2 small d-none" id="adminLoginErrorBox"></div>
+                        <button type="submit" class="btn-swarna-login">
+                            <i class="fa-solid fa-shield-halved"></i> Login as Admin
                         </button>
-                        <button type="button" class="btn btn-outline-warning btn-sm fw-bold d-none" id="logoutBtn" onclick="logoutCurrentUser()">Logout</button>
+                    </form>
+                </div>
+
+                <!-- 3. Change Password -->
+                <div class="tab-pane fade" id="tabChangePassword">
+                    <form onsubmit="handleChangePassword(event)">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="text" class="form-control form-control-sm text-uppercase fw-bold" id="cpStaffId" placeholder="STF001 / ADMIN01" required>
+                            </div>
+                            <div class="col-6">
+                                <input type="password" class="form-control form-control-sm" id="cpOldPassword" placeholder="Current Password" required>
+                            </div>
+                            <div class="col-6">
+                                <input type="password" class="form-control form-control-sm" id="cpNewPassword" placeholder="New Password" minlength="4" required>
+                            </div>
+                            <div class="col-6">
+                                <input type="password" class="form-control form-control-sm" id="cpConfirmPassword" placeholder="Confirm Password" minlength="4" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm fw-bold w-100 mt-3 py-2">
+                            <i class="fa-solid fa-key me-1"></i> Update Password
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 4. Admin Staff Setup -->
+                <div class="tab-pane fade" id="tabAdminConsole">
+                    <div id="adminLockedBox" class="text-center py-1">
+                        <p class="small text-muted mb-2">Enter Admin PIN (default: <code>1234</code>) to manage Staff IDs.</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <input type="password" class="form-control form-control-sm fw-bold" id="adminUnlockPinInput" placeholder="Admin PIN" style="max-width: 150px;">
+                            <button type="button" class="btn btn-dark btn-sm fw-bold px-3" onclick="unlockAdminConsole()">Unlock</button>
+                        </div>
+                        <div class="text-danger small fw-bold mt-1 d-none" id="adminPinErr">తప్పు Admin PIN!</div>
+                    </div>
+
+                    <div id="adminUnlockedBox" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-dark">Admin Console Unlocked</span>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="lockAdminConsole()">Lock</button>
+                        </div>
+
+                        <form class="row g-2 mb-2" onsubmit="handleCreateOrUpdateStaff(event)">
+                            <div class="col-4">
+                                <input type="text" class="form-control form-control-sm text-uppercase fw-bold" id="admStaffId" placeholder="STF002" required>
+                            </div>
+                            <div class="col-4">
+                                <input type="text" class="form-control form-control-sm" id="admStaffName" placeholder="Full Name" required>
+                            </div>
+                            <div class="col-4">
+                                <input type="text" class="form-control form-control-sm" id="admStaffPass" placeholder="Password" minlength="4" required>
+                            </div>
+                            <div class="col-6">
+                                <select class="form-select form-select-sm" id="admStaffActive">
+                                    <option value="true">Active Staff</option>
+                                    <option value="false">Disabled</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <button type="submit" class="btn btn-primary btn-sm fw-bold w-100">Save Staff</button>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive" style="max-height: 150px; overflow-y: auto;">
+                            <table class="table table-bordered table-sm table-clean mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Pass</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Act</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminStaffTableBody"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Active Session Quick Actions -->
+            <div class="quick-session-bar">
+                <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 fw-bold" id="goDashboardBtn" onclick="goToDashboardIfLoggedIn()">
+                    <i class="fa-solid fa-lock me-1" id="dashLockIcon"></i> Dashboard
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 fw-bold d-none" id="logoutBtn" onclick="logoutCurrentUser()">
+                    <i class="fa-solid fa-power-off me-1"></i> Logout
+                </button>
             </div>
         </div>
 
-        <!-- Right Forms -->
-        <div class="col-lg-8">
-            <div class="form-panel">
-                <ul class="nav nav-pills mb-4 gap-2" id="loginTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabStaffLogin" type="button">
-                            <i class="fa-solid fa-right-to-bracket me-1"></i> Staff Login
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabAdminLogin" type="button">
-                            <i class="fa-solid fa-user-shield me-1"></i> Admin Login
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabChangePassword" type="button">
-                            <i class="fa-solid fa-key me-1"></i> Change Password
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-bold btn-sm" data-bs-toggle="pill" data-bs-target="#tabAdminConsole" type="button">
-                            <i class="fa-solid fa-users-gear me-1"></i> Staff ID Setup
-                        </button>
-                    </li>
-                </ul>
+        <div class="tagline-bar">Better Diagnosis... Healthier Tomorrow...</div>
+    </div>
 
-                <div class="tab-content">
-                    <!-- 1. Staff Login -->
-                    <div class="tab-pane fade show active" id="tabStaffLogin">
-                        <h5 class="fw-bold mb-1">Staff Login</h5>
-                        <p class="text-muted small mb-3">Admin అందించిన Staff ID మరియు Password ఎంటర్ చేసి లాగిన్ అవ్వండి.</p>
-
-                        <form onsubmit="handleStaffLogin(event)">
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Staff ID</label>
-                                <input type="text" class="form-control text-uppercase fw-bold" id="loginStaffId" placeholder="e.g. STF001" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Password</label>
-                                <input type="password" class="form-control" id="loginStaffPassword" placeholder="Enter your password" required>
-                            </div>
-                            <div class="alert alert-danger py-2 small d-none" id="loginErrorBox"></div>
-                            <button type="submit" class="btn btn-primary fw-bold px-4">
-                                <i class="fa-solid fa-right-to-bracket me-1"></i> Staff Login
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- 2. Dedicated Admin Login -->
-                    <div class="tab-pane fade" id="tabAdminLogin">
-                        <h5 class="fw-bold mb-1">Admin Login</h5>
-                        <p class="text-muted small mb-3">Admin ID (<code>ADMIN01</code>) మరియు Admin Password తో లాగిన్ అవ్వండి.</p>
-
-                        <form onsubmit="handleAdminLogin(event)">
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Admin ID</label>
-                                <input type="text" class="form-control text-uppercase fw-bold" id="loginAdminId" value="ADMIN01" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Admin Password</label>
-                                <input type="password" class="form-control" id="loginAdminPassword" placeholder="Enter Admin Password" required>
-                            </div>
-                            <div class="alert alert-danger py-2 small d-none" id="adminLoginErrorBox"></div>
-                            <button type="submit" class="btn btn-dark fw-bold px-4">
-                                <i class="fa-solid fa-user-shield me-1"></i> Login as Admin
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- 3. Change Password (Staff or Admin) -->
-                    <div class="tab-pane fade" id="tabChangePassword">
-                        <h5 class="fw-bold mb-1">Change Password (Staff / Admin)</h5>
-                        <p class="text-muted small mb-3">మీ ID (<code>STF001</code> లేదా <code>ADMIN01</code>), ప్రస్తుత Password మరియు కొత్త Password ఎంటర్ చేయండి.</p>
-
-                        <form onsubmit="handleChangePassword(event)">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-bold">User / Staff / Admin ID</label>
-                                    <input type="text" class="form-control form-control-sm text-uppercase fw-bold" id="cpStaffId" placeholder="e.g. STF001 or ADMIN01" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-bold">Current Password</label>
-                                    <input type="password" class="form-control form-control-sm" id="cpOldPassword" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-bold">New Password (min 4 chars)</label>
-                                    <input type="password" class="form-control form-control-sm" id="cpNewPassword" minlength="4" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-bold">Confirm New Password</label>
-                                    <input type="password" class="form-control form-control-sm" id="cpConfirmPassword" minlength="4" required>
-                                </div>
-                            </div>
-                            <div class="mt-3">
-                                <button type="submit" class="btn btn-success btn-sm fw-bold px-3">
-                                    <i class="fa-solid fa-check me-1"></i> Update Password
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- 4. Admin Staff ID & Password Setup Console -->
-                    <div class="tab-pane fade" id="tabAdminConsole">
-                        <h5 class="fw-bold mb-1">Admin Staff ID &amp; Password Manager</h5>
-                        <p class="text-muted small mb-3">కొత్త Staff ID, Password క్రియేట్ చేయడానికి లేదా మార్చడానికి Admin PIN (<code>1234</code>) తో అన్‌లాక్ చేయండి.</p>
-
-                        <div id="adminLockedBox" class="bg-light border rounded-3 p-3 mb-3">
-                            <label class="form-label small fw-bold mb-1">Admin PIN</label>
-                            <div class="d-flex gap-2" style="max-width: 320px;">
-                                <input type="password" class="form-control form-control-sm fw-bold" id="adminUnlockPinInput" placeholder="Enter Admin PIN">
-                                <button type="button" class="btn btn-dark btn-sm fw-bold px-3" onclick="unlockAdminConsole()">Unlock</button>
-                            </div>
-                            <div class="text-danger small fw-bold mt-1 d-none" id="adminPinErr">తప్పు Admin PIN!</div>
-                        </div>
-
-                        <div id="adminUnlockedBox" class="d-none">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge bg-dark">Admin Console Unlocked</span>
-                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="lockAdminConsole()">Lock Admin</button>
-                            </div>
-
-                            <form class="row g-2 bg-light border rounded-3 p-3 mb-3" onsubmit="handleCreateOrUpdateStaff(event)">
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-bold mb-1">Staff ID *</label>
-                                    <input type="text" class="form-control form-control-sm text-uppercase fw-bold" id="admStaffId" placeholder="STF002" required>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-bold mb-1">Staff Name *</label>
-                                    <input type="text" class="form-control form-control-sm" id="admStaffName" placeholder="Full Name" required>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-bold mb-1">Password *</label>
-                                    <input type="text" class="form-control form-control-sm" id="admStaffPass" placeholder="Set Password" minlength="4" required>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-bold mb-1">Role / Status</label>
-                                    <select class="form-select form-select-sm" id="admStaffActive">
-                                        <option value="true">Active Staff</option>
-                                        <option value="false">Disabled</option>
-                                    </select>
-                                </div>
-                                <div class="col-12 mt-2">
-                                    <button type="submit" class="btn btn-primary btn-sm fw-bold">
-                                        <i class="fa-solid fa-user-plus me-1"></i> Save Staff ID &amp; Password
-                                    </button>
-                                </div>
-                            </form>
-
-                            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
-                                <table class="table table-bordered table-sm table-clean mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Staff ID</th>
-                                            <th>Name</th>
-                                            <th>Password</th>
-                                            <th>Status</th>
-                                            <th class="text-end">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="adminStaffTableBody"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Curved Gold + Navy Footer -->
+    <div class="wave-wrap">
+        <svg class="wave-svg" viewBox="0 0 520 28" preserveAspectRatio="none">
+            <path d="M0,12 Q130,30 280,14 T520,10 L520,28 L0,28 Z" fill="#f5b700"></path>
+            <path d="M0,18 Q130,34 280,18 T520,12 L520,28 L0,28 Z" fill="#002b6b"></path>
+        </svg>
+        <div class="footer-info">
+            <span><i class="fa-solid fa-flask me-1"></i> Swarna Diagnostic Centre</span>
+            <span class="footer-sep">|</span>
+            <span><i class="fa-solid fa-location-dot me-1"></i> Manuguru</span>
+            <span class="footer-sep">|</span>
+            <span><i class="fa-regular fa-calendar me-1"></i> Version : 1.0</span>
         </div>
     </div>
 </div>
@@ -271,6 +546,19 @@
     const ACTIVE_SESSION_KEY = 'swarnaLoggedInStaff';
     let adminConsoleUnlocked = false;
 
+    function togglePass(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (!input || !icon) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fa-regular fa-eye';
+        } else {
+            input.type = 'password';
+            icon.className = 'fa-regular fa-eye-slash';
+        }
+    }
+
     function getAdminPin() {
         return localStorage.getItem('swarnaAdminPin') || '1234';
     }
@@ -278,7 +566,7 @@
     function seedAccountsIfEmpty() {
         const existingStaff = JSON.parse(localStorage.getItem(STAFF_USERS_KEY));
         if (!Array.isArray(existingStaff) || existingStaff.length === 0) {
-            const initialStaff = [
+            localStorage.setItem(STAFF_USERS_KEY, JSON.stringify([
                 {
                     staffId: 'STF001',
                     name: 'Lab Technician 1',
@@ -286,8 +574,7 @@
                     role: 'Staff',
                     active: true
                 }
-            ];
-            localStorage.setItem(STAFF_USERS_KEY, JSON.stringify(initialStaff));
+            ]));
         }
 
         const existingAdmin = JSON.parse(localStorage.getItem(ADMIN_AUTH_KEY));
@@ -336,7 +623,7 @@
         const dashIcon = document.getElementById('dashLockIcon');
 
         if (session) {
-            textEl.innerText = `${session.name} (${session.staffId} • ${session.role || 'Staff'})`;
+            textEl.innerText = `${session.name} (${session.role || 'Staff'})`;
             logoutBtn.classList.remove('d-none');
             dashBtn.classList.remove('opacity-50');
             dashIcon.className = 'fa-solid fa-arrow-right me-1';
@@ -462,7 +749,6 @@
             adminAcc.password = newPass;
             saveAdminAccount(adminAcc);
             localStorage.setItem('swarnaAdminPin', newPass);
-
             document.getElementById('cpStaffId').value = '';
             document.getElementById('cpOldPassword').value = '';
             document.getElementById('cpNewPassword').value = '';
@@ -473,7 +759,6 @@
 
         const users = getStaffUsers();
         const idx = users.findIndex(u => String(u.staffId || '').trim().toUpperCase() === targetId);
-
         if (idx === -1) {
             alert('ఈ Staff / Admin ID దొరకలేదు!');
             return;
@@ -485,15 +770,11 @@
 
         users[idx].password = newPass;
         saveStaffUsers(users);
-
         document.getElementById('cpStaffId').value = '';
         document.getElementById('cpOldPassword').value = '';
         document.getElementById('cpNewPassword').value = '';
         document.getElementById('cpConfirmPassword').value = '';
-
-        if (adminConsoleUnlocked) {
-            renderAdminStaffTable();
-        }
+        if (adminConsoleUnlocked) renderAdminStaffTable();
         alert('Password విజయవంతంగా అప్‌డేట్ అయింది!');
     }
 
@@ -540,37 +821,24 @@
 
         const users = getStaffUsers();
         const idx = users.findIndex(u => String(u.staffId || '').trim().toUpperCase() === staffId);
+        const record = { staffId, name, password, role: 'Staff', active };
 
-        const record = {
-            staffId: staffId,
-            name: name,
-            password: password,
-            role: 'Staff',
-            active: active
-        };
-
-        if (idx >= 0) {
-            users[idx] = record;
-        } else {
-            users.push(record);
-        }
+        if (idx >= 0) users[idx] = record;
+        else users.push(record);
 
         saveStaffUsers(users);
         document.getElementById('admStaffId').value = '';
         document.getElementById('admStaffName').value = '';
         document.getElementById('admStaffPass').value = '';
         document.getElementById('admStaffActive').value = 'true';
-
         renderAdminStaffTable();
         alert(`Staff ID (${staffId}) సేవ్ అయింది!`);
     }
 
     function editStaffRow(staffId) {
         if (!adminConsoleUnlocked) return;
-        const users = getStaffUsers();
-        const found = users.find(u => u.staffId === staffId);
+        const found = getStaffUsers().find(u => u.staffId === staffId);
         if (!found) return;
-
         document.getElementById('admStaffId').value = found.staffId;
         document.getElementById('admStaffName').value = found.name;
         document.getElementById('admStaffPass').value = found.password;
@@ -580,10 +848,7 @@
     function deleteStaffRow(staffId) {
         if (!adminConsoleUnlocked) return;
         if (!confirm(`Staff ID (${staffId}) ను తొలగించాలా?`)) return;
-
-        let users = getStaffUsers();
-        users = users.filter(u => u.staffId !== staffId);
-        saveStaffUsers(users);
+        saveStaffUsers(getStaffUsers().filter(u => u.staffId !== staffId));
         renderAdminStaffTable();
     }
 
@@ -610,8 +875,8 @@
                     <td><code>${u.password}</code></td>
                     <td>${badge}</td>
                     <td class="text-end">
-                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="editStaffRow('${safeId}')">Edit</button>
-                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteStaffRow('${safeId}')"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1 me-1" onclick="editStaffRow('${safeId}')"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="deleteStaffRow('${safeId}')"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `;
