@@ -2,7 +2,7 @@
   "name": "Swarna Diagnostics LIS",
   "short_name": "Swarna LIS",
   "description": "Swarna Diagnostics Laboratory Information System",
-  "start_url": "./index.html",
+  "start_url": "./login.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0284c7",
